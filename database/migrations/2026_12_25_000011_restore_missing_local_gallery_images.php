@@ -31,6 +31,7 @@ return new class extends Migration
                             ->where('original_name', $image['original_name'])
                             ->where('is_public', true)
                             ->update(['sort_order' => $image['sort_order']]);
+
                         continue;
                     }
 

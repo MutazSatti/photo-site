@@ -108,6 +108,7 @@ return new class extends Migration
 
                     if ($image['source'] === 'local') {
                         DB::table('media')->where('id', $matched[$image['original_name']])->update($data);
+
                         continue;
                     }
 
