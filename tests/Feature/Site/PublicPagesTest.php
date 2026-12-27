@@ -108,7 +108,7 @@ class PublicPagesTest extends TestCase
         $this->get($workshop->url())
             ->assertOk()
             ->assertSee('"@type": "Course"', escape: false)
-            ->assertSee('"@type": "CourseInstance"', escape: false);
+            ->assertDontSee('"@type": "CourseInstance"', escape: false);
     }
 
     public function test_the_pages_are_arabic_and_right_to_left(): void

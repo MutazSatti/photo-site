@@ -246,7 +246,10 @@ class GoogleReviewsImportTest extends TestCase
 
         $this->artisan('reviews:sync')->assertFailed();
 
-        $this->assertStringContainsString('Permission denied', (string) $connection->refresh()->last_error);
+        $error = (string) $connection->refresh()->last_error;
+        $this->assertStringContainsString('(403)', $error);
+        $this->assertStringContainsString('تحقق من صلاحية الحساب والمشروع والواجهات المفعلة', $error);
+        $this->assertStringNotContainsString('Permission denied', $error);
     }
 
     public function test_the_admin_screen_shows_the_setup_guide_before_credentials_exist(): void

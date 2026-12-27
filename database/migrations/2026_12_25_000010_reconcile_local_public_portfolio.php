@@ -18,7 +18,12 @@ return new class extends Migration
         }
 
         $directory = database_path('seeders/assets/site-media/portfolio-reconcile');
-        $manifest = json_decode(file_get_contents($directory.'/reconcile.json'), true, 512, JSON_THROW_ON_ERROR);
+        $json = file_get_contents($directory.'/reconcile.json');
+        if ($json === false) {
+            throw new RuntimeException('Unable to read portfolio reconciliation manifest.');
+        }
+
+        $manifest = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
         $section = DB::table('sections')->where('slug', 'services')->value('id');
         if (! $section) {
             return;
@@ -36,7 +41,9 @@ return new class extends Migration
                     continue; // Never overwrite owner-managed, already-published content.
                 }
 
-                $localImages = collect($entry['images'])->where('source', 'local')->values();
+                /** @var list<array<string, mixed>> $images */
+                $images = $entry['images'];
+                $localImages = collect($images)->where('source', 'local')->values();
                 $matched = [];
                 if ($localImages->isNotEmpty()) {
                     // These four projects have existing source photos in the local draft.

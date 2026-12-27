@@ -14,7 +14,12 @@ return new class extends Migration
         }
 
         $directory = database_path('seeders/assets/site-media/portfolio-reconcile/extra');
-        $entries = json_decode(file_get_contents($directory.'/extra.json'), true, 512, JSON_THROW_ON_ERROR);
+        $json = file_get_contents($directory.'/extra.json');
+        if ($json === false) {
+            throw new RuntimeException('Unable to read gallery reconciliation manifest.');
+        }
+
+        $entries = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
 
         DB::transaction(function () use ($entries, $directory) {
             foreach ($entries as $entry) {
