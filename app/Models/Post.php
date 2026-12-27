@@ -80,13 +80,19 @@ class Post extends Model
     /** @return HasMany<Media, $this> */
     public function media(): HasMany
     {
+        return $this->allMedia()->where('is_public', true);
+    }
+
+    /** @return HasMany<Media, $this> */
+    public function allMedia(): HasMany
+    {
         return $this->hasMany(Media::class)->orderBy('sort_order')->orderBy('id');
     }
 
     /** @return HasOne<Media, $this> */
     public function cover(): HasOne
     {
-        return $this->hasOne(Media::class)->where('is_cover', true);
+        return $this->hasOne(Media::class)->where('is_cover', true)->where('is_public', true);
     }
 
     /**
@@ -180,7 +186,7 @@ class Post extends Model
     protected static function booted(): void
     {
         static::deleting(function (self $post) {
-            $post->media()->get()->each->delete();
+            $post->allMedia()->get()->each->delete();
         });
     }
 

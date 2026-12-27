@@ -24,6 +24,19 @@ class Faq extends Model
 {
     protected $guarded = [];
 
+    /** تفسير وسوم بيانات التواصل وقت العرض؛ يبقى النص الأصلي قابلًا للتحرير. */
+    public function renderedAnswer(): string
+    {
+        return strtr($this->answer, [
+            ':phone' => (string) setting('contact_phone', config('site.phone_local')),
+            ':whatsapp' => '+'.contact_digits((string) setting('contact_whatsapp', config('site.whatsapp'))),
+            ':email' => (string) setting('contact_email', config('site.email')),
+            ':city' => site_city(),
+            ':areas' => implode('، ', service_areas()),
+            ':years' => (string) setting('about_years', 10),
+        ]);
+    }
+
     protected function casts(): array
     {
         return [

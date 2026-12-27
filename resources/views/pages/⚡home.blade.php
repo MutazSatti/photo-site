@@ -16,7 +16,7 @@ new class extends Component
 {
     public function mount(): void
     {
-        $city = config('site.location.city');
+        $city = site_city();
         $owner = config('site.owner_name');
 
         seo()
@@ -36,7 +36,16 @@ new class extends Component
                     'inLanguage' => 'ar',
                     'isPartOf' => ['@id' => Schema::websiteId()],
                     'about' => ['@id' => Schema::businessId()],
-                    'primaryImageOfPage' => ['@id' => Schema::personId()],
+                    ...($this->heroImage ? [
+                        'primaryImageOfPage' => [
+                            '@type' => 'ImageObject',
+                            'contentUrl' => $this->heroImage->url('lg'),
+                            'caption' => $this->heroImage->altText(),
+                            'width' => $this->heroImage->width,
+                            'height' => $this->heroImage->height,
+                            'creator' => ['@id' => Schema::personId()],
+                        ],
+                    ] : []),
                 ],
                 Schema::faqPage($this->faqs, route('home')) ?? [],
             );
@@ -78,15 +87,62 @@ new class extends Component
     }
 
     #[Computed]
-    public function featured()
+    public function serviceWorks()
     {
+        // Owner-selected featured work wins within its category; drafts never appear.
         return Post::query()
             ->published()
-            ->featured()
+            ->inSection(Section::SERVICES)
+            ->whereHas('category', fn ($query) => $query->active())
+            ->whereHas('media')
+            ->orderByDesc('is_featured')
             ->ordered()
             ->with(['section:id,slug,name', 'category:id,slug,name,section_id', 'media'])
-            ->take(6)
             ->get();
+    }
+
+    #[Computed]
+    public function featured()
+    {
+        $candidates = $this->serviceWorks;
+        $selected = $this->serviceCategories
+            ->map(fn (Category $category) => $candidates->firstWhere('category_id', $category->id))
+            ->filter()
+            ->values();
+
+        return $selected->concat($candidates->reject(fn (Post $post) => $selected->contains('id', $post->id)))
+            ->take(4)
+            ->values();
+    }
+
+    /** @return array<int, Media> */
+    #[Computed]
+    public function serviceImages(): array
+    {
+        $headers = Media::whereIn('usage', ['ev_hero', 'ac_hero', 're_hero', 'aerial_hero'])->get()->keyBy('usage');
+        $usage = [
+            Category::EVENTS => 'ev_hero',
+            Category::ACTIVITIES => 'ac_hero',
+            Category::REAL_ESTATE => 're_hero',
+            Category::AERIAL => 'aerial_hero',
+        ];
+
+        $images = [];
+        foreach ($this->serviceCategories as $category) {
+            $featuredCover = $this->serviceWorks->firstWhere('category_id', $category->id)?->coverImage();
+            $header = $headers->get($usage[$category->slug] ?? '');
+
+            // Portraits show the actual wedding photography, rather than a
+            // tightly cropped car from the full-page header.
+            $cover = $category->slug === Category::EVENTS
+                ? ($featuredCover ?? $header)
+                : ($header ?? $featuredCover);
+            if ($cover) {
+                $images[$category->id] = $cover;
+            }
+        }
+
+        return $images;
     }
 
     #[Computed]
@@ -97,7 +153,7 @@ new class extends Component
             ->inSection(Section::SERVICES)
             ->ordered()
             ->with(['section:id,slug,name', 'category:id,slug,name,section_id', 'media'])
-            ->take(6)
+            ->take(4)
             ->get();
     }
 

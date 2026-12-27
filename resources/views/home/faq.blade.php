@@ -3,7 +3,7 @@
     <section data-block="faq" class="px-4 py-16 mx-auto max-w-4xl sm:px-6 lg:px-8 lg:py-20">
         <div class="text-center">
             <h2 class="text-2xl font-extrabold text-ink-900 sm:text-3xl dark:text-ink-50">{{ $block->heading() }}</h2>
-            <p class="mt-3 text-base leading-8 text-ink-600 dark:text-ink-400">
+            <p class="mt-3 text-base leading-8 text-ink-600 dark:text-ink-300">
                 {{ $block->intro() }}
             </p>
         </div>
@@ -18,7 +18,7 @@
                         </span>
                     </summary>
 
-                    <p class="mt-4 text-sm leading-8 text-ink-600 dark:text-ink-400">{{ $faq->answer }}</p>
+                    <p class="mt-4 text-sm leading-8 text-ink-600 dark:text-ink-300">{{ $faq->renderedAnswer() }}</p>
                 </details>
             @endforeach
         </div>

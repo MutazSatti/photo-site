@@ -345,8 +345,18 @@ class GoogleReviewsService
             return;
         }
 
-        $detail = $response->json('error.message') ?? $response->body();
+        $detail = (string) $response->json('error.message', '');
+        $status = $response->status();
+        if ($status === 429 && stripos($detail, 'quota') !== false) {
+            throw new RuntimeException($message.' (429) — تحقق من أن بيانات تطبيق OAuth تخص مشروع Google Cloud الذي حصل على الموافقة، وأن حصة واجهات إدارة الحسابات ومعلومات النشاط والتقييمات غير صفرية. لا يفيد تكرار الربط قبل تصحيح المشروع.');
+        }
+        if ($status === 429) {
+            throw new RuntimeException($message.' (429) — تجاوزت حد الطلبات المسموح؛ انتظر قبل تحديث القائمة.');
+        }
+        if ($status === 401 || $status === 403) {
+            throw new RuntimeException($message.' ('.$status.') — تحقق من صلاحية الحساب والمشروع والواجهات المفعلة.');
+        }
 
-        throw new RuntimeException($message.' ('.$response->status().') '.mb_substr((string) $detail, 0, 200));
+        throw new RuntimeException($message.' ('.$status.')');
     }
 }

@@ -63,7 +63,7 @@
                         أرسل طلب حجز
                     </x-ui.button>
 
-                    <x-ui.button href="tel:{{ config('site.phone') }}" variant="outline" size="lg" icon="phone" :navigate="false"
+                    <x-ui.button href="tel:{{ site_phone() }}" variant="outline" size="lg" icon="phone" :navigate="false"
                         class="text-white border-white/25 hover:bg-white/10">
                         <span dir="ltr">{{ setting('contact_phone', config('site.phone_local')) }}</span>
                     </x-ui.button>

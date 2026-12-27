@@ -85,7 +85,7 @@ new class extends Component
 
 <div>
     <x-site.page-header
-        :title="$category->name . ' في ' . config('site.location.city')"
+        :title="$category->name . ' في ' . site_city()"
         :tagline="$category->tagline"
         :description="$category->description"
         :icon="$category->icon"

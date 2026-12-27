@@ -74,6 +74,7 @@ new #[Layout('layouts::admin', ['title' => 'محتوى الصفحات'])] class 
         return match ($this->page) {
             PageBlock::EVENTS => route('services.events'),
             PageBlock::ACTIVITIES => route('services.activities'),
+            PageBlock::REAL_ESTATE => route('services.real-estate'),
             default => route('home'),
         };
     }

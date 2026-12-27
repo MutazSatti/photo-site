@@ -3,7 +3,7 @@
     <section data-block="reading" class="px-4 py-16 mx-auto max-w-7xl sm:px-6 lg:px-8 lg:py-20">
         <div class="max-w-2xl">
             <h2 class="text-2xl font-extrabold text-ink-900 sm:text-3xl dark:text-ink-50">{{ $block->heading() }}</h2>
-            <p class="mt-3 text-base leading-8 text-ink-600 dark:text-ink-400">
+            <p class="mt-3 text-base leading-8 text-ink-600 dark:text-ink-300">
                 {{ $block->intro() }}
             </p>
         </div>
@@ -15,7 +15,7 @@
                     wire:navigate
                     class="flex flex-col p-6 transition-all border group rounded-2xl border-ink-200 hover:border-brand-400 hover:bg-ink-50 dark:border-ink-800 dark:hover:border-brand-600 dark:hover:bg-ink-900"
                 >
-                    <div class="flex items-center gap-2 text-xs text-ink-500 dark:text-ink-400">
+                    <div class="flex items-center gap-2 text-xs text-ink-500 dark:text-ink-300">
                         <x-ui.badge variant="brand">{{ $item->section->name }}</x-ui.badge>
                         <span class="inline-flex items-center gap-1">
                             <x-icon name="clock" :size="12" />
@@ -27,7 +27,7 @@
                         {{ $item->title }}
                     </h3>
 
-                    <p class="mt-2 text-sm leading-7 text-ink-600 line-clamp-2 dark:text-ink-400">
+                    <p class="mt-2 text-sm leading-7 text-ink-600 line-clamp-2 dark:text-ink-300">
                         {{ $item->excerpt }}
                     </p>
                 </a>

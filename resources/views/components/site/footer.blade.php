@@ -7,7 +7,7 @@
         ->with('activeCategories')
         ->get());
 
-    $social = config('site.social');
+    $social = site_social_links();
     $phone = setting('contact_phone', config('site.phone_local'));
     $email = setting('contact_email', config('site.email'));
 @endphp
@@ -25,7 +25,7 @@
                 </div>
 
                 <p class="mt-4 max-w-sm text-sm leading-7 text-ink-600 dark:text-ink-400">
-                    مصور فوتوغرافي محترف في {{ config('site.location.city') }}. تغطية المناسبات والفعاليات
+                    مصور فوتوغرافي محترف في {{ site_city() }}. تغطية المناسبات والفعاليات
                     والمؤتمرات والمعارض والتصوير العقاري والجوي، إضافة إلى ورش تدريبية في التصوير.
                 </p>
 
@@ -37,7 +37,7 @@
                             rel="noopener me"
                             class="flex items-center justify-center transition-colors border rounded-xl size-10 border-ink-200 bg-white text-ink-600 hover:border-brand-400 hover:text-brand-600 dark:border-ink-700 dark:bg-ink-800 dark:text-ink-400 dark:hover:border-brand-500 dark:hover:text-brand-400"
                             aria-label="{{ $item['label'] }}"
-                            title="{{ $item['label'] }} — {{ config('site.handle') }}"
+                            title="{{ $item['label'] }}"
                         >
                             <x-icon :name="$item['icon'] === 'instagram' ? 'instagram-solid' : $item['icon']" :size="18" />
                         </a>
@@ -71,7 +71,7 @@
                     @foreach ($sections->firstWhere('slug', Section::SERVICES)?->activeCategories ?? [] as $category)
                         <li>
                             <a href="{{ $category->url() }}" wire:navigate class="text-sm transition-colors text-ink-600 hover:text-brand-600 dark:text-ink-400 dark:hover:text-brand-400">
-                                {{ $category->name }} في {{ config('site.location.city') }}
+                                {{ $category->name }} في {{ site_city() }}
                             </a>
                         </li>
                     @endforeach
@@ -88,7 +88,7 @@
                 <h2 class="text-sm font-extrabold text-ink-900 dark:text-ink-100">التواصل والحجز</h2>
                 <ul class="mt-4 space-y-3">
                     <li>
-                        <a href="tel:{{ config('site.phone') }}" class="flex items-center gap-2.5 text-sm text-ink-600 transition-colors hover:text-brand-600 dark:text-ink-400 dark:hover:text-brand-400">
+                        <a href="tel:{{ site_phone() }}" class="flex items-center gap-2.5 text-sm text-ink-600 transition-colors hover:text-brand-600 dark:text-ink-400 dark:hover:text-brand-400">
                             <x-icon name="phone" :size="16" />
                             <span dir="ltr">{{ $phone }}</span>
                         </a>
@@ -107,7 +107,7 @@
                     </li>
                     <li class="flex items-center gap-2.5 text-sm text-ink-600 dark:text-ink-400">
                         <x-icon name="map-pin" :size="16" />
-                        {{ config('site.location.city') }}، {{ config('site.location.country_name') }}
+                        {{ site_city() }}، {{ config('site.location.country_name') }}
                     </li>
                 </ul>
             </div>

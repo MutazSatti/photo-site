@@ -24,7 +24,7 @@ new class extends Component
 
     public function mount(): void
     {
-        $city = config('site.location.city');
+        $city = site_city();
 
         seo()
             ->set(

@@ -9,7 +9,7 @@
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="max-w-2xl">
                 <h2 class="text-2xl font-extrabold text-ink-900 sm:text-3xl dark:text-ink-50">{{ $block->heading() }}</h2>
-                <p class="mt-3 text-base leading-8 text-ink-600 dark:text-ink-400">
+                <p class="mt-3 text-base leading-8 text-ink-600 dark:text-ink-300">
                     {{ $block->intro() }}
                 </p>
             </div>
@@ -24,13 +24,21 @@
                 <a
                     href="{{ $category->url() }}"
                     wire:navigate
-                    class="flex items-start gap-5 p-6 transition-all bg-white border group rounded-2xl border-ink-200 hover:sec-border hover:shadow-lg hover:shadow-black/5 dark:border-ink-800 dark:bg-ink-950 "
+                    class="flex flex-col overflow-hidden transition-all bg-white border group rounded-2xl border-ink-200 hover:sec-border hover:shadow-lg hover:shadow-black/5 dark:border-ink-800 dark:bg-ink-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500"
                 >
-                    <span class="flex items-center justify-center transition-colors shrink-0 size-12 rounded-2xl sec-bg-soft sec-text group-hover:sec-bg-solid group-hover:text-white">
-                        <x-icon :name="$category->icon" :size="22" />
-                    </span>
+                    <div class="relative overflow-hidden aspect-video bg-ink-100 dark:bg-ink-800">
+                        @if ($image = $this->serviceImages[$category->id] ?? null)
+                            <x-site.picture :media="$image" variant="md" sizes="(min-width: 1024px) 570px, (min-width: 640px) 48vw, 100vw" :class="'size-full transition-transform duration-500 group-hover:scale-105 '.($category->slug === App\Models\Category::EVENTS && $image->height > $image->width ? 'object-[50%_22%]' : '')" />
+                        @else
+                            {{-- No unverified photography: use the existing geometric service artwork until a real image is uploaded. --}}
+                            <x-site.cover-art :seed="$category->slug" :icon="$category->icon" class="size-full" />
+                        @endif
+                        <span class="absolute top-3 end-3 flex items-center justify-center size-10 rounded-xl bg-ink-950/80 text-white">
+                            <x-icon :name="$category->icon" :size="20" />
+                        </span>
+                    </div>
 
-                    <div class="min-w-0">
+                    <div class="min-w-0 grow p-5 sm:p-6">
                         <div class="flex items-center gap-2">
                             <h3 class="text-base font-extrabold text-ink-900 dark:text-ink-50">{{ $category->name }}</h3>
                             @if ($category->posts_count)
@@ -39,7 +47,7 @@
                         </div>
 
                         <p class="mt-1 text-sm font-bold sec-text">{{ $category->tagline }}</p>
-                        <p class="mt-2 text-sm leading-7 text-ink-600 line-clamp-2 dark:text-ink-400">{{ $category->description }}</p>
+                        <p class="mt-2 text-sm leading-7 text-ink-600 dark:text-ink-300">{{ $category->description }}</p>
 
                         {{--
                             نصّ الرابط يسمّي الخدمة لا التصنيف: البطاقة كلها رابط،

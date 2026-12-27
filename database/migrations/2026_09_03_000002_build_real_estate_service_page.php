@@ -75,7 +75,7 @@ return new class extends Migration
          * ملفات صوره عبر خطّاف الحذف، وصوره انتقلت للتوّ إلى المجموعات.
          */
         foreach (array_keys($emptied) as $id) {
-            $post = Post::withCount('media')->find($id);
+            $post = Post::withCount(['allMedia as media_count'])->find($id);
 
             if ($post && $post->media_count === 0) {
                 $post->update(['status' => 'draft', 'is_featured' => false]);

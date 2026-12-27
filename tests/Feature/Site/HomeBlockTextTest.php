@@ -4,6 +4,7 @@ namespace Tests\Feature\Site;
 
 use App\Models\Client;
 use App\Models\HomeBlock;
+use App\Models\Setting;
 use App\Models\Testimonial;
 use App\Models\User;
 use Database\Seeders\FaqSeeder;
@@ -70,7 +71,7 @@ class HomeBlockTextTest extends TestCase
 
     public function test_the_city_placeholder_follows_the_site_settings(): void
     {
-        config(['site.location.city' => 'الطائف']);
+        Setting::put('contact_city', 'الطائف');
         HomeBlock::forget();
 
         $this->assertSame('خدمات التصوير في الطائف', HomeBlock::for('services')->heading());

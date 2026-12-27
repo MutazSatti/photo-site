@@ -114,7 +114,7 @@ class Seo
             return $this->title;
         }
 
-        return $this->title.' | '.config('site.owner_name').' — مصور '.config('site.location.city');
+        return $this->title.' | '.config('site.owner_name').' — مصور '.site_city();
     }
 
     public function metaDescription(): string

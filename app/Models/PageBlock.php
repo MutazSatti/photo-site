@@ -46,6 +46,8 @@ class PageBlock extends Model
     /** الصفحة الرئيسية — أرقامها وشريط ثقتها. */
     public const HOME = 'home';
 
+    public const REAL_ESTATE = 'real-estate';
+
     protected function casts(): array
     {
         return [
@@ -126,6 +128,7 @@ class PageBlock extends Model
             self::HOME => 'الصفحة الرئيسية',
             self::EVENTS => 'الزواجات والمناسبات',
             self::ACTIVITIES => 'الفعاليات والمؤتمرات',
+            self::REAL_ESTATE => 'التصوير العقاري',
         ];
     }
 
@@ -144,8 +147,89 @@ class PageBlock extends Model
             self::HOME => self::homeDefinitions(),
             self::EVENTS => self::eventsDefinitions(),
             self::ACTIVITIES => self::activitiesDefinitions(),
+            self::REAL_ESTATE => self::realEstateDefinitions(),
             default => [],
         };
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private static function realEstateDefinitions(): array
+    {
+        return [
+            [
+                'key' => 'hero', 'label' => 'واجهة التصوير العقاري', 'locked' => true,
+                'title' => 'التصوير العقاري', 'subtitle' => 'صور تظهر العقار على حقيقته',
+                'body' => 'شقق وفلل ومكاتب ومجمّعات سكنية، مؤثثة وغير مؤثثة. خطوط رأسية مستقيمة، وإضاءة متوازنة، وصور معالجة وجاهزة للنشر.',
+                'fields' => ['title' => 'العنوان الرئيسي', 'subtitle' => 'السطر فوق العنوان', 'body' => 'وصف الخدمة'],
+                'image' => 're_hero',
+            ],
+            [
+                'key' => 'tracks', 'label' => 'أنواع عملاء العقارات',
+                'title' => 'ما الذي تصوّره؟', 'subtitle' => 'اختر ما ينطبق عليك ليظهر ما يخصّك وحده.',
+                'fields' => ['title' => 'العنوان', 'subtitle' => 'الشرح'],
+                'item_label' => 'مسار',
+                'item_fields' => ['icon' => 'الأيقونة', 'title' => 'اسم المسار', 'subtitle' => 'وصفه المختصر', 'body' => 'الشرح'],
+                'child_label' => 'نقطة', 'child_fields' => ['title' => 'النقطة', 'subtitle' => 'شرحها'],
+                'items' => [
+                    ['icon' => 'building', 'title' => 'مطوّر أو شركة تسويق', 'subtitle' => 'مشروع كامل، عدّة وحدات',
+                        'body' => 'اتساق الإضاءة والتكوين والمعالجة عبر الوحدات لتخرج بمظهر موحّد.',
+                        'children' => [
+                            ['title' => 'اتساق عبر الوحدات', 'subtitle' => 'إضاءة ومعالجة موحّدة.'],
+                            ['title' => 'مؤثث وغير مؤثث', 'subtitle' => 'تغطية تتناسب مع طبيعة العقار.'],
+                            ['title' => 'مدة التسليم حسب المشروع', 'subtitle' => 'تُحدّد بعد معرفة حجم المشروع وموقعه ومخرجاته.'],
+                        ]],
+                    ['icon' => 'calendar', 'title' => 'مستثمر إيجار قصير', 'subtitle' => 'وحدة أو أكثر على منصات الحجز',
+                        'body' => 'صور تعرض الغلاف والتفاصيل والمرافق المهمة للضيف، بصيغة مناسبة للنشر.',
+                        'children' => [
+                            ['title' => 'الغلاف يُختار معك', 'subtitle' => 'نعرض أفضل زاوية تمثّل الوحدة.'],
+                            ['title' => 'تصوير المرافق', 'subtitle' => 'المرافق والتجهيزات التي تهم الضيف.'],
+                            ['title' => 'التسليم حسب الاتفاق', 'subtitle' => 'تُحدد المدة وفق عدد الوحدات والخدمة المطلوبة.'],
+                        ]],
+                    ['icon' => 'user', 'title' => 'مالك وحدة', 'subtitle' => 'بيع أو تأجير سنوي',
+                        'body' => 'تغطية تبرز توزيع المساحات والتشطيبات دون المبالغة في إظهار العقار.',
+                        'children' => [
+                            ['title' => 'جلسة حسب مساحة العقار', 'subtitle' => 'لا مدة تصوير ثابتة؛ تعتمد على نوع العقار وعدد الغرف والموقع.'],
+                            ['title' => 'مخرجات واضحة مسبقًا', 'subtitle' => 'يُتفق على نوع الصور أو الفيديو قبل التصوير.'],
+                            ['title' => 'مدة التسليم حسب الطلب', 'subtitle' => 'يُحدد السعر والموعد في العرض قبل الحجز.'],
+                        ]],
+                ],
+            ],
+            [
+                'key' => 'craft', 'label' => 'مبادئ التصوير العقاري',
+                'title' => 'ثلاثة أشياء تفصل الصورة الاحترافية عن غيرها',
+                'fields' => ['title' => 'العنوان'],
+                'item_label' => 'مبدأ', 'item_fields' => ['title' => 'العنوان', 'body' => 'الشرح'],
+                'items' => [
+                    ['icon' => 'building', 'title' => 'الخطوط الرأسية مستقيمة', 'body' => 'تصحيح المنظور يُظهر المساحة كما هي في الواقع.'],
+                    ['icon' => 'clock', 'title' => 'الساعة الزرقاء لا الظهيرة', 'body' => 'نستفيد من ضوء المساء عند ملاءمته لإبراز واجهة المبنى.'],
+                    ['icon' => 'sparkles', 'title' => 'المشهد يُرتّب قبل التصوير', 'body' => 'إزالة الفوضى وترتيب ما يلزم قبل الالتقاط يساعد في إبراز العقار بأمانة.'],
+                ],
+            ],
+            [
+                'key' => 'comparison', 'label' => 'مقارنة قبل وبعد', 'title' => 'المجلس نفسه: بالجوال والكاميرا',
+                'subtitle' => 'اسحب المقبض لترى الفرق. تُظهر المقارنة أثر العدسة وتصحيح المنظور وموازنة الإضاءة.',
+                'fields' => ['title' => 'العنوان', 'subtitle' => 'الشرح'],
+            ],
+            [
+                'key' => 'works', 'label' => 'معرض أعمال العقارات', 'title' => 'من الأعمال',
+                'hint' => 'تظهر مجموعات التصوير العقاري المنشورة التي تحتوي صوراً من قسم الأعمال والمحتوى.',
+                'fields' => ['title' => 'العنوان'],
+            ],
+            [
+                'key' => 'faq', 'label' => 'أسئلة العقارات', 'title' => 'أسئلة قبل الحجز',
+                'hint' => 'تُدار الإجابات من شاشة الأسئلة الشائعة باختيار تصنيف التصوير العقاري.',
+                'fields' => ['title' => 'العنوان'],
+            ],
+            [
+                'key' => 'siblings', 'label' => 'خدمات أخرى', 'title' => 'خدمات أخرى',
+                'fields' => ['title' => 'العنوان'],
+            ],
+            [
+                'key' => 'cta', 'label' => 'طلب عرض سعر', 'title' => 'عندك عقار يحتاج صورًا احترافية؟',
+                'subtitle' => 'أرسل موقع العقار ونوعه وعدد الغرف والخدمة المطلوبة، ونحدد عرض السعر ومدة التصوير والتسليم بحسب تفاصيله.',
+                'fields' => ['title' => 'العنوان', 'subtitle' => 'الشرح'],
+            ],
+        ];
     }
 
     /**
@@ -570,7 +654,7 @@ class PageBlock extends Model
     public static function tokens(string $value): string
     {
         return strtr($value, [
-            ':city' => (string) config('site.location.city'),
+            ':city' => (string) site_city(),
             ':owner' => (string) config('site.owner_name'),
         ]);
     }

@@ -67,8 +67,8 @@ class HomeStatsTest extends TestCase
             $this->assertStringContainsString($claim, $content);
         }
 
-        // أهدأ من الأرقام: أصغر خطًّا وأخفت لونًا
-        $this->assertMatchesRegularExpression('/text-xs text-white\/65/u', $content);
+        // Smaller than the numbers but sufficiently legible on the hero image.
+        $this->assertMatchesRegularExpression('/text-xs text-white\/85/u', $content);
 
         $numbersAt = mb_strpos($content, '+450 مشروع');
         $trustAt = mb_strpos($content, 'مصوّر مرخّص');

@@ -35,7 +35,25 @@ class ImportPhotos extends Command
 
     public function handle(ImageService $images): int
     {
-        $folder = rtrim($this->argument('folder'), '\\/');
+        $folderArgument = $this->argument('folder');
+        $sectionSlug = $this->option('section');
+        $categorySlug = $this->option('category');
+        $intoSlug = $this->option('into');
+        $requestedTitle = $this->option('title');
+        $location = $this->option('location');
+
+        if (! is_string($folderArgument) || trim($folderArgument) === ''
+            || ! is_string($sectionSlug) || $sectionSlug === ''
+            || ($categorySlug !== null && ! is_string($categorySlug))
+            || ($intoSlug !== null && ! is_string($intoSlug))
+            || ($requestedTitle !== null && ! is_string($requestedTitle))
+            || ($location !== null && ! is_string($location))) {
+            $this->components->error('أدخل مسار المجلد والخيارات النصية بصيغة صحيحة.');
+
+            return self::FAILURE;
+        }
+
+        $folder = rtrim($folderArgument, '\\/');
 
         if (! is_dir($folder)) {
             $this->components->error("المجلد غير موجود: {$folder}");
@@ -57,17 +75,17 @@ class ImportPhotos extends Command
             return self::SUCCESS;
         }
 
-        $section = Section::where('slug', $this->option('section'))->first();
+        $section = Section::where('slug', $sectionSlug)->first();
 
         if (! $section) {
-            $this->components->error('القسم الرئيسي غير موجود: '.$this->option('section'));
+            $this->components->error('القسم الرئيسي غير موجود: '.$sectionSlug);
 
             return self::FAILURE;
         }
 
         $category = null;
 
-        if ($slug = $this->option('category')) {
+        if ($slug = $categorySlug) {
             $category = Category::where('section_id', $section->id)->where('slug', $slug)->first();
 
             if (! $category) {
@@ -77,7 +95,7 @@ class ImportPhotos extends Command
             }
         }
 
-        $title = $this->option('title') ?: basename($folder);
+        $title = $requestedTitle ?: basename($folder);
 
         $this->components->info(sprintf(
             '%d صورة → %s%s',
@@ -95,7 +113,7 @@ class ImportPhotos extends Command
          */
         $existing = null;
 
-        if ($slug = $this->option('into')) {
+        if ($slug = $intoSlug) {
             if ($this->option('each')) {
                 $this->components->error('‎--into و‎--each لا يجتمعان: الأول يضيف إلى عمل واحد والثاني يفرّق الصور على أعمال.');
 

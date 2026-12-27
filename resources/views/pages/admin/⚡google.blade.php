@@ -185,6 +185,10 @@ new #[Layout('layouts::admin', ['title' => 'تقييمات Google'])] class exte
         <x-ui.alert variant="success" class="mb-6">{{ $status }}</x-ui.alert>
     @endif
 
+    @if ($this->configured && preg_match('/^([0-9]+)-/', (string) config('services.google.client_id'), $projectMatch))
+        <p class="mb-4 text-sm text-ink-500">رقم مشروع Google المستخدم في الموقع: <span dir="ltr">{{ $projectMatch[1] }}</span></p>
+    @endif
+
     {{-- ================= لم تُضبط بيانات التطبيق بعد ================= --}}
     @if (! $this->configured)
         <x-admin.card title="الخطوة الأولى: بيانات تطبيق Google">

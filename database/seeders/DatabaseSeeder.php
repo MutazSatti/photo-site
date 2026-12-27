@@ -13,14 +13,19 @@ class DatabaseSeeder extends Seeder
     {
         // حساب الإدارة الوحيد — غيّر كلمة المرور فور أول دخول.
         // البريد بأحرف صغيرة لأن Fortify يحوّل اسم المستخدم إلى lowercase عند الدخول.
-        User::updateOrCreate(
-            ['email' => Str::lower(config('site.admin.email'))],
-            [
+        $email = Str::lower((string) config('site.admin.email'));
+        if (! User::where('email', $email)->exists()) {
+            $password = app()->environment('testing') ? Str::random(32) : config('site.admin.password');
+            if (! is_string($password) || strlen($password) < 12) {
+                throw new \RuntimeException('Set ADMIN_PASSWORD securely before creating the first administrator.');
+            }
+            (new User)->forceFill([
+                'email' => $email,
                 'name' => config('site.owner_name'),
-                'password' => Hash::make(config('site.admin.password')),
+                'password' => Hash::make($password),
                 'email_verified_at' => now(),
-            ],
-        );
+            ])->save();
+        }
 
         $this->call([
             LogoSeeder::class,

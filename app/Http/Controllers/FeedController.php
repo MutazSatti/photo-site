@@ -102,7 +102,7 @@ class FeedController extends Controller
     {
         $content = Cache::remember('feed.llms', now()->addHour(), function () {
             $owner = config('site.owner_name');
-            $city = config('site.location.city');
+            $city = site_city();
             $phone = setting('contact_phone', config('site.phone_local'));
             $email = setting('contact_email', config('site.email'));
 
@@ -116,7 +116,8 @@ class FeedController extends Controller
             $lines[] = '';
 
             $lines[] = '## بيانات التواصل';
-            $lines[] = "- الجوال والواتساب: {$phone} (دوليًا: ".config('site.phone').')';
+            $lines[] = "- الجوال: {$phone} (دوليًا: ".site_phone().')';
+            $lines[] = '- الواتساب: +'.contact_digits((string) setting('contact_whatsapp', config('site.whatsapp')));
             $lines[] = "- البريد الإلكتروني: {$email}";
             $lines[] = '- المعرّف على منصات التواصل: '.config('site.handle');
 
@@ -147,7 +148,7 @@ class FeedController extends Controller
             foreach (Faq::query()->active()->ordered()->get() as $faq) {
                 $lines[] = '';
                 $lines[] = "### {$faq->question}";
-                $lines[] = $faq->answer;
+                $lines[] = $faq->renderedAnswer();
             }
 
             $lines[] = '';

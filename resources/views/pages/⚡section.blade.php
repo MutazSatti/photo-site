@@ -156,7 +156,7 @@ new class extends Component
                                     <x-icon name="chevron-down" :size="18" />
                                 </span>
                             </summary>
-                            <p class="mt-4 text-sm leading-8 text-ink-600 dark:text-ink-400">{{ $faq->answer }}</p>
+                            <p class="mt-4 text-sm leading-8 text-ink-600 dark:text-ink-400">{{ $faq->renderedAnswer() }}</p>
                         </details>
                     @endforeach
                 </div>

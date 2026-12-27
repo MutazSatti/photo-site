@@ -340,12 +340,23 @@ new #[Layout('layouts::admin', ['title' => 'تحرير عنصر'])] class extend
 
     public function makeCover(int $mediaId, ImageService $images): void
     {
-        $images->makeCover(Media::findOrFail($mediaId));
+        $images->makeCover(Media::where('post_id', $this->post?->id)->where('is_public', true)->findOrFail($mediaId));
 
         unset($this->media);
         $this->flushCaches();
 
         $this->dispatch('notify', message: 'حُدّدت صورة الغلاف.');
+    }
+
+    public function toggleMediaVisibility(int $mediaId): void
+    {
+        abort_unless($this->post, 404);
+        $media = Media::where('post_id', $this->post->id)->findOrFail($mediaId);
+        $media->update(['is_public' => ! $media->is_public]);
+
+        unset($this->media);
+        $this->flushCaches();
+        $this->dispatch('notify', message: $media->is_public ? 'أصبحت الصورة ظاهرة في الموقع.' : 'أُخفيت الصورة من الموقع مع الاحتفاظ بالأصل.');
     }
 
     public function deleteMedia(int $mediaId): void
@@ -553,7 +564,9 @@ new #[Layout('layouts::admin', ['title' => 'تحرير عنصر'])] class extend
                                     <div class="relative bg-ink-100 aspect-4/3 dark:bg-ink-800">
                                         <x-site.picture :media="$item" variant="md" class="size-full" />
 
-                                        @if ($item->is_cover)
+                                        @if (! $item->is_public)
+                                            <span class="absolute rounded-full bg-amber-100 px-2.5 py-1 text-xs font-extrabold text-amber-900 top-2 start-2">مخفية عن الموقع</span>
+                                        @elseif ($item->is_cover)
                                             <span class="absolute rounded-full bg-brand-500 px-2.5 py-1 text-xs font-extrabold text-ink-950 top-2 start-2">
                                                 الغلاف
                                             </span>
@@ -569,7 +582,11 @@ new #[Layout('layouts::admin', ['title' => 'تحرير عنصر'])] class extend
                                         </p>
 
                                         <div class="flex flex-wrap items-center gap-1 mt-3">
-                                            @unless ($item->is_cover)
+                                            <button type="button" wire:click="toggleMediaVisibility({{ $item->id }})"
+                                                class="rounded-lg px-2 py-1 text-xs font-bold text-amber-700 hover:bg-amber-50">
+                                                {{ $item->is_public ? 'إخفاء من الموقع' : 'إظهار في الموقع' }}
+                                            </button>
+                                            @unless ($item->is_cover || ! $item->is_public)
                                                 <button type="button" wire:click="makeCover({{ $item->id }})"
                                                     class="rounded-lg px-2 py-1 text-xs font-bold text-ink-600 transition-colors hover:bg-ink-100 dark:text-ink-400 dark:hover:bg-ink-800">
                                                     اجعلها الغلاف
@@ -708,7 +725,7 @@ new #[Layout('layouts::admin', ['title' => 'تحرير عنصر'])] class extend
             <x-admin.card title="تفاصيل إضافية" description="املأ ما يناسب نوع العنصر فقط.">
                 <div class="grid gap-5">
                     <x-ui.field label="الموقع" :error="$errors->first('location')">
-                        <x-ui.input wire:model="location" placeholder="{{ config('site.location.city') }}" />
+                        <x-ui.input wire:model="location" placeholder="{{ site_city() }}" />
                     </x-ui.field>
 
                     <x-ui.field label="الجهة أو العميل" :error="$errors->first('client')">

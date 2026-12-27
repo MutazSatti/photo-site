@@ -6,7 +6,12 @@
     لا مربّعًا رماديًا فارغًا: الاسم وحده معلومة، والمربّع الفارغ عيب ظاهر —
     فيكبر خطّه حينها ليملأ المساحة التي كان الشعار يشغلها.
 --}}
-@if ($client->logo)
+@if ($client->logo?->original_name === 'client-jhood.webp')
+    {{-- The original mark has a white wordmark: match its documented teal backing. --}}
+    <div class="flex h-16 w-full shrink-0 items-center justify-center rounded-lg bg-[#17454a] p-1.5">
+        <x-site.picture :media="$client->logo" variant="thumb" fit="contain" sizes="80px" class="h-full w-auto" />
+    </div>
+@elseif ($client->logo)
     <x-site.picture
         :media="$client->logo"
         variant="thumb"

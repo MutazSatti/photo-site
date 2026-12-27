@@ -196,14 +196,14 @@ new class extends Component
 
                         <div class="flex flex-wrap gap-3 mt-8">
                             <x-ui.button
-                                href="{{ whatsapp_url('السلام عليكم، أرغب في الاستفسار عن تغطية مناسبة') }}"
-                                variant="whatsapp"
-                                icon="whatsapp"
-                                :navigate="false"
-                                target="_blank"
+                                :href="site_booking_url('service', 'السلام عليكم، أرغب في الاستفسار عن تغطية مناسبة', $category->name)"
+                                :variant="site_booking_uses_whatsapp('service') ? 'whatsapp' : 'brand'"
+                                :icon="site_booking_uses_whatsapp('service') ? 'whatsapp' : 'send'"
+                                :navigate="! site_booking_uses_whatsapp('service')"
+                                :target="site_booking_uses_whatsapp('service') ? '_blank' : null"
                                 rel="noopener"
                             >
-                                تواصل عبر الواتساب
+                                {{ setting('service_cta_label', 'تواصل عبر الواتساب') }}
                             </x-ui.button>
 
                             <x-ui.button href="#works" variant="outline-light" icon="images" :navigate="false">
@@ -421,7 +421,7 @@ new class extends Component
                                                 <x-icon name="chevron-down" :size="18" />
                                             </span>
                                         </summary>
-                                        <p class="mt-4 text-sm leading-8 text-ink-600 dark:text-ink-400">{{ $faq->answer }}</p>
+                                        <p class="mt-4 text-sm leading-8 text-ink-600 dark:text-ink-400">{{ $faq->renderedAnswer() }}</p>
                                     </details>
                                 @endforeach
                             </div>

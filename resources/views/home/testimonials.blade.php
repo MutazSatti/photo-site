@@ -63,7 +63,7 @@
 
                                 {{-- الإفصاح عن المصدر يقوّي المصداقية: الزائر يعرف أن الرأي قابل للتحقق --}}
                                 @if ($testimonial->isFromGoogle())
-                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-ink-500 dark:text-ink-400">
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-ink-500 dark:text-ink-300">
                                         <x-icon name="google" :size="12" />
                                         من تقييمات Google
                                     </span>
@@ -81,7 +81,7 @@
                             <figcaption class="pt-5 mt-6 border-t border-ink-200 dark:border-ink-800">
                                 <span class="block text-sm font-extrabold text-ink-900 dark:text-ink-100">{{ $testimonial->name }}</span>
                                 @if ($testimonial->role)
-                                    <span class="block mt-0.5 text-xs text-ink-500 dark:text-ink-400">{{ $testimonial->role }}</span>
+                                    <span class="block mt-0.5 text-xs text-ink-500 dark:text-ink-300">{{ $testimonial->role }}</span>
                                 @endif
                             </figcaption>
                         </figure>

@@ -1,6 +1,7 @@
 @props([
     'post',
     'eager' => false,
+    'focusPortrait' => false,
 ])
 
 @php
@@ -17,7 +18,7 @@
                     :media="$cover"
                     variant="md"
                     :eager="$eager"
-                    class="size-full transition-transform duration-700 ease-smooth group-hover:scale-105"
+                    :class="'size-full transition-transform duration-700 ease-smooth group-hover:scale-105 '.($focusPortrait && $post->category?->slug === App\Models\Category::EVENTS && $cover->height > $cover->width ? 'object-[50%_22%]' : '')"
                 />
             @else
                 {{--
@@ -53,7 +54,7 @@
         </div>
 
         <div class="mt-4">
-            <div class="flex flex-wrap items-center gap-2 mb-2 text-xs text-ink-500 dark:text-ink-400">
+            <div class="flex flex-wrap items-center gap-2 mb-2 text-xs text-ink-500 dark:text-ink-300">
                 @if ($post->category)
                     <span class="font-bold text-brand-600 dark:text-brand-400">{{ $post->category->name }}</span>
                     <span aria-hidden="true">·</span>
@@ -64,7 +65,7 @@
                         <x-icon name="map-pin" :size="12" />
                         {{ $post->location }}
                     </span>
-                @elseif ($post->published_at)
+                @elseif ($post->published_at && $post->section?->slug !== App\Models\Section::WORKSHOPS)
                     <span>{{ $post->published_at->translatedFormat('j F Y') }}</span>
                 @endif
             </div>
@@ -74,12 +75,12 @@
             </h3>
 
             @if ($post->excerpt)
-                <p class="mt-1.5 line-clamp-2 text-sm leading-6 text-ink-600 dark:text-ink-400">
+                <p class="mt-1.5 line-clamp-2 text-sm leading-6 text-ink-600 dark:text-ink-300">
                     {{ $post->excerpt }}
                 </p>
             @endif
 
-            @if ($post->price || $post->duration)
+            @if ($post->section?->slug !== App\Models\Section::WORKSHOPS && ($post->price || $post->duration))
                 <div class="flex flex-wrap items-center gap-2 mt-3">
                     @if ($post->duration)
                         <x-ui.badge icon="clock">{{ $post->duration }}</x-ui.badge>

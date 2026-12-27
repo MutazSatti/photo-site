@@ -1,0 +1,140 @@
+[
+  {
+    "url": "/services/real-estate/taswir-shaqqa-namudhajiyya",
+    "images": [
+      {
+        "source": "local",
+        "original_name": "aqarat-20240608-1.webp",
+        "sort_order": 0
+      },
+      {
+        "alt": "تصوير شقة نموذجية للتسويق العقاري — معتز ساتي",
+        "width": 1812,
+        "size": 92704,
+        "source": "published",
+        "height": 1204,
+        "sort_order": 1,
+        "original_name": "google-chrome-1448-03-12-072845-gobkogmm.webp",
+        "is_cover": false,
+        "path": "media/2026/08/google-chrome-1448-03-12-072845-gobkogmm.webp",
+        "variants": {
+          "full": "media/2026/08/google-chrome-1448-03-12-072845-gobkogmm.webp",
+          "lg": "media/2026/08/google-chrome-1448-03-12-072845-gobkogmm-lg.webp",
+          "md": "media/2026/08/google-chrome-1448-03-12-072845-gobkogmm-md.webp",
+          "thumb": "media/2026/08/google-chrome-1448-03-12-072845-gobkogmm-thumb.webp"
+        },
+        "caption": ""
+      },
+      {
+        "source": "local",
+        "original_name": "aqarat-20240608-2.webp",
+        "sort_order": 2
+      },
+      {
+        "alt": "تصوير شقة نموذجية للتسويق العقاري — معتز ساتي",
+        "width": 1360,
+        "size": 118052,
+        "source": "published",
+        "height": 1810,
+        "sort_order": 3,
+        "original_name": "google-chrome-1448-03-12-072833-fmfpak1j.webp",
+        "is_cover": false,
+        "path": "media/2026/08/google-chrome-1448-03-12-072833-fmfpak1j.webp",
+        "variants": {
+          "full": "media/2026/08/google-chrome-1448-03-12-072833-fmfpak1j.webp",
+          "lg": "media/2026/08/google-chrome-1448-03-12-072833-fmfpak1j.webp",
+          "md": "media/2026/08/google-chrome-1448-03-12-072833-fmfpak1j-md.webp",
+          "thumb": "media/2026/08/google-chrome-1448-03-12-072833-fmfpak1j-thumb.webp"
+        },
+        "caption": ""
+      },
+      {
+        "source": "local",
+        "original_name": "aqarat-20240608-3.webp",
+        "sort_order": 4
+      },
+      {
+        "alt": "تصوير شقة نموذجية للتسويق العقاري — معتز ساتي",
+        "width": 1362,
+        "size": 112036,
+        "source": "published",
+        "height": 1814,
+        "sort_order": 5,
+        "original_name": "google-chrome-1448-03-12-072855-2pj1rxu7.webp",
+        "is_cover": false,
+        "path": "media/2026/08/google-chrome-1448-03-12-072855-2pj1rxu7.webp",
+        "variants": {
+          "full": "media/2026/08/google-chrome-1448-03-12-072855-2pj1rxu7.webp",
+          "lg": "media/2026/08/google-chrome-1448-03-12-072855-2pj1rxu7.webp",
+          "md": "media/2026/08/google-chrome-1448-03-12-072855-2pj1rxu7-md.webp",
+          "thumb": "media/2026/08/google-chrome-1448-03-12-072855-2pj1rxu7-thumb.webp"
+        },
+        "caption": ""
+      }
+    ],
+    "slug": "taswir-shaqqa-namudhajiyya"
+  },
+  {
+    "url": "/workshops/warshat-asasiyat-altaswir",
+    "images": [
+      {
+        "alt": "ورشة أساسيات التصوير الفوتوغرافي — معتز ساتي",
+        "width": 2048,
+        "size": 85156,
+        "source": "published",
+        "height": 1401,
+        "sort_order": 0,
+        "original_name": "gemini-generated-image-lodsj6lodsj6lods-oczasjyh.webp",
+        "is_cover": true,
+        "path": "media/2026/08/gemini-generated-image-lodsj6lodsj6lods-oczasjyh.webp",
+        "variants": {
+          "full": "media/2026/08/gemini-generated-image-lodsj6lodsj6lods-oczasjyh.webp",
+          "lg": "media/2026/08/gemini-generated-image-lodsj6lodsj6lods-oczasjyh-lg.webp",
+          "md": "media/2026/08/gemini-generated-image-lodsj6lodsj6lods-oczasjyh-md.webp",
+          "thumb": "media/2026/08/gemini-generated-image-lodsj6lodsj6lods-oczasjyh-thumb.webp"
+        },
+        "caption": ""
+      },
+      {
+        "source": "local",
+        "original_name": "wirash-20250712-1.webp",
+        "sort_order": 1
+      },
+      {
+        "source": "local",
+        "original_name": "wirash-20250712-2.webp",
+        "sort_order": 2
+      }
+    ],
+    "slug": "warshat-asasiyat-altaswir"
+  },
+  {
+    "url": "/tips/qaidat-sur-al-ghalaq",
+    "images": [
+      {
+        "source": "local",
+        "original_name": "surat-alghalaq-lg.webp",
+        "sort_order": 0
+      },
+      {
+        "alt": "قاعدة سرعة الغالق التي تمنع اهتزاز الصورة — معتز ساتي",
+        "width": 1024,
+        "size": 161230,
+        "source": "published",
+        "height": 1536,
+        "sort_order": 1,
+        "original_name": "file-0000000072407243a01ded4a949f8c2b-gqovmgks.webp",
+        "is_cover": false,
+        "path": "media/2026/09/file-0000000072407243a01ded4a949f8c2b-gqovmgks.webp",
+        "variants": {
+          "full": "media/2026/09/file-0000000072407243a01ded4a949f8c2b-gqovmgks.webp",
+          "lg": "media/2026/09/file-0000000072407243a01ded4a949f8c2b-gqovmgks.webp",
+          "md": "media/2026/09/file-0000000072407243a01ded4a949f8c2b-gqovmgks-md.webp",
+          "thumb": "media/2026/09/file-0000000072407243a01ded4a949f8c2b-gqovmgks-thumb.webp"
+        },
+        "caption": ""
+      }
+    ],
+    "slug": "qaidat-sur-al-ghalaq"
+  }
+]

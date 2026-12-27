@@ -21,6 +21,7 @@ class SettingSeeder extends Seeder
             ['key' => 'hero_cta', 'group' => 'home', 'type' => 'text', 'label' => 'نصّ زرّ الحجز في الواجهة', 'sort_order' => 3,
                 'hint' => 'الزرّ الكبير فوق صورة الواجهة. وزرّ الترويسة الذي يظهر في كل صفحة يُحرَّر من تبويب «التواصل».',
                 'value' => 'احجز موعد تصوير'],
+            ['key' => 'hero_cta_destination', 'group' => 'home', 'type' => 'select', 'label' => 'وجهة زر الواجهة', 'sort_order' => 4, 'value' => 'whatsapp'],
 
             // ---------- نبذة ----------
             ['key' => 'about_title', 'group' => 'general', 'type' => 'text', 'label' => 'عنوان النبذة', 'sort_order' => 1,
@@ -90,6 +91,10 @@ class SettingSeeder extends Seeder
             ['key' => 'header_cta', 'group' => 'contact', 'type' => 'text', 'label' => 'نصّ زرّ الحجز في الترويسة', 'sort_order' => 7,
                 'hint' => 'الزرّ الداكن في أعلى كل صفحة، ويقود إلى صفحة التواصل والحجز. اتركه قصيرًا — الشريط العلوي ضيّق.',
                 'value' => 'احجز موعد'],
+            ['key' => 'header_cta_destination', 'group' => 'contact', 'type' => 'select', 'label' => 'وجهة زر الحجز في الترويسة', 'sort_order' => 8, 'value' => 'contact'],
+            ['key' => 'booking_message', 'group' => 'contact', 'type' => 'textarea', 'label' => 'رسالة واتساب الجاهزة', 'sort_order' => 9, 'value' => 'السلام عليكم، وصلت من موقعك وأرغب في الاستفسار عن خدمات التصوير.'],
+            ['key' => 'service_cta_label', 'group' => 'contact', 'type' => 'text', 'label' => 'نص زر الطلب في صفحات الخدمات', 'sort_order' => 10, 'value' => 'اطلب عرض سعر'],
+            ['key' => 'service_cta_destination', 'group' => 'contact', 'type' => 'select', 'label' => 'وجهة زر الطلب في صفحات الخدمات', 'sort_order' => 11, 'value' => 'whatsapp'],
             ['key' => 'service_areas', 'group' => 'contact', 'type' => 'textarea', 'label' => 'نطاق الخدمة', 'sort_order' => 6,
                 'hint' => 'المدن التي تغطّيها، مدينة في كل سطر أو مفصولة بفواصل. تظهر في صفحتي التواصل ونبذة وفي شريط الحجز، وتُنشر في البيانات المهيكلة التي تقرؤها Google. لا تذكر مدينة لا تغطّيها: الوعد بها يجلب طلبات ترفضها.',
                 'value' => $city],

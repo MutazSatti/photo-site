@@ -11,7 +11,7 @@ new class extends Component
     public function mount(): void
     {
         $owner = config('site.owner_name');
-        $city = config('site.location.city');
+        $city = site_city();
 
         seo()
             ->set(
@@ -73,7 +73,7 @@ new class extends Component
 <div>
     <x-site.page-header
         :title="setting('about_title', 'نبذة عني')"
-        :tagline="config('site.job_title') . ' — ' . config('site.location.city')"
+        :tagline="config('site.job_title') . ' — ' . site_city()"
         icon="user"
         :breadcrumbs="[['label' => 'نبذة']]"
     />
@@ -191,7 +191,7 @@ new class extends Component
                             </div>
                             <div class="flex items-center justify-between gap-4">
                                 <dt class="text-ink-500 dark:text-ink-400">المقر</dt>
-                                <dd class="font-bold text-ink-900 dark:text-ink-100">{{ config('site.location.city') }}، {{ config('site.location.country_name') }}</dd>
+                                <dd class="font-bold text-ink-900 dark:text-ink-100">{{ site_city() }}، {{ config('site.location.country_name') }}</dd>
                             </div>
                             <div class="flex items-center justify-between gap-4">
                                 <dt class="text-ink-500 dark:text-ink-400">سنوات الخبرة</dt>

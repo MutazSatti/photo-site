@@ -45,8 +45,8 @@ class ClientSeeder extends Seeder
                 'sort_order' => 3,
             ],
             [
-                'name' => 'وزارة الخارجية — سلطنة عُمان',
-                'name_en' => 'Ministry of Foreign Affairs, Sultanate of Oman',
+                'name' => 'وزارة الخارجية — سلطنة عُمان (القنصلية العامة بجدة)',
+                'name_en' => 'Oman Ministry of Foreign Affairs — Consulate General in Jeddah',
                 'url' => 'https://www.fm.gov.om',
                 'sort_order' => 4,
             ],
@@ -257,8 +257,50 @@ class ClientSeeder extends Seeder
             [
                 'name' => 'ILEX Logistics',
                 'name_en' => 'ILEX Logistics',
-                'url' => null,
+                'url' => 'https://iel.sa/ilex_logistics/',
                 'sort_order' => 39,
+            ],
+            [
+                'name' => 'جهود العقارية',
+                'name_en' => null,
+                'url' => null,
+                'sort_order' => 40,
+            ],
+            [
+                'name' => 'تلال فيليج',
+                'name_en' => 'Tilal Village',
+                'url' => null,
+                'sort_order' => 41,
+            ],
+            [
+                'name' => 'جمعية رواد القيم الشبابية',
+                'name_en' => null,
+                'url' => 'https://subsc301.minasatech.com/',
+                'sort_order' => 42,
+            ],
+            [
+                'name' => 'جمعية زواج بجدة',
+                'name_en' => null,
+                'url' => 'https://www.alzawaj.org.sa/',
+                'sort_order' => 43,
+            ],
+            [
+                'name' => 'جمعية خيركم لتعليم القرآن الكريم وتحفيظه',
+                'name_en' => null,
+                'url' => 'https://www.qjstore.org.sa/about',
+                'sort_order' => 44,
+            ],
+            [
+                'name' => 'مجمع الأمير مشعل بن عبدالعزيز القرآني',
+                'name_en' => null,
+                'url' => 'https://meshal-mosque.com/',
+                'sort_order' => 45,
+            ],
+            [
+                'name' => 'مدار',
+                'name_en' => null,
+                'url' => 'https://madar360.sa/',
+                'sort_order' => 46,
             ],
         ];
 

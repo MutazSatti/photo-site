@@ -1,9 +1,11 @@
 <?php
 
+use App\Mail\BookingRequestReceived;
 use App\Models\Category;
 use App\Models\ContactMessage;
 use App\Models\Section;
 use App\Support\Schema;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -35,13 +37,17 @@ new class extends Component
 
     public function mount(): void
     {
-        $city = config('site.location.city');
+        $city = site_city();
         $owner = config('site.owner_name');
+        $requestedService = request()->query('service');
+        if (is_string($requestedService) && in_array($requestedService, $this->serviceOptions, true)) {
+            $this->service = $requestedService;
+        }
 
         seo()
             ->set(
                 title: setting('seo_contact_title', 'التواصل والحجز'),
-                description: setting('seo_contact_description', "تواصل مع {$owner} لحجز تصوير في {$city}. الجوال والواتساب ".config('site.phone_local')." — البريد ".config('site.email').". الرد سريع عبر الواتساب."),
+                description: setting('seo_contact_description', "تواصل مع {$owner} لحجز تصوير في {$city}. الجوال والواتساب ".setting('contact_phone', config('site.phone_local'))." — البريد ".setting('contact_email', config('site.email')).". الرد سريع عبر الواتساب."),
             )
             ->breadcrumbs([['label' => 'التواصل والحجز', 'url' => route('contact')]])
             ->addGraph(Schema::contactPage());
@@ -70,6 +76,10 @@ new class extends Component
         }
 
         $validated = $this->validate();
+        if (! preg_match('/^[1-9][0-9]{8,14}$/D', contact_digits($validated['phone']))) {
+            $this->addError('phone', 'أدخل رقم تواصل صحيحًا.');
+            return;
+        }
 
         ContactMessage::create([
             'name' => $validated['name'],
@@ -81,6 +91,16 @@ new class extends Component
             'ip' => request()->ip(),
             'user_agent' => substr((string) request()->userAgent(), 0, 255),
         ]);
+
+        // حفظ الطلب مستقلّ عن البريد؛ فتعذّر الإشعار لا يفقد رسالة العميل.
+        $recipient = (string) setting('contact_email', config('site.email'));
+        if (filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
+            try {
+                Mail::to($recipient)->send(new BookingRequestReceived);
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        }
 
         $this->reset(['name', 'phone', 'email', 'service', 'eventDate', 'message']);
 
@@ -123,7 +143,7 @@ new class extends Component
                     </a>
 
                     <a
-                        href="tel:{{ config('site.phone') }}"
+                        href="tel:{{ site_phone() }}"
                         class="flex items-center gap-4 p-5 transition-colors border group rounded-2xl border-ink-200 hover:border-brand-400 hover:bg-ink-50 dark:border-ink-800 dark:hover:border-brand-600 dark:hover:bg-ink-900"
                     >
                         <span class="flex items-center justify-center shrink-0 size-11 rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950 dark:text-brand-400">
@@ -154,13 +174,13 @@ new class extends Component
                 {{-- التواصل الاجتماعي --}}
                 <h2 class="mt-10 text-xl font-extrabold text-ink-900 dark:text-ink-50">تابعني</h2>
                 <p class="mt-2 text-sm text-ink-500 dark:text-ink-400">
-                    كل الحسابات على المعرّف نفسه: <span dir="ltr" class="font-bold">{{ config('site.handle') }}</span>
+                    حساباتي الرسمية على منصات التواصل الاجتماعي.
                 </p>
 
                 <div class="grid grid-cols-2 gap-3 mt-5">
-                    @foreach (config('site.social') as $key => $item)
+                    @foreach (site_social_links() as $key => $item)
                         <a
-                            href="{{ setting("social_{$key}", $item['url']) }}"
+                            href="{{ $item['url'] }}"
                             target="_blank"
                             rel="noopener me"
                             class="flex items-center gap-3 p-4 transition-colors border rounded-xl border-ink-200 hover:border-brand-400 hover:bg-ink-50 dark:border-ink-800 dark:hover:border-brand-600 dark:hover:bg-ink-900"
@@ -179,7 +199,7 @@ new class extends Component
                         <span class="mt-0.5 text-brand-600 dark:text-brand-400"><x-icon name="map-pin" :size="18" /></span>
                         <div>
                             <p class="text-sm font-extrabold text-ink-900 dark:text-ink-100">
-                                {{ config('site.location.city') }}، {{ config('site.location.country_name') }}
+                                {{ site_city() }}، {{ config('site.location.country_name') }}
                             </p>
                             <p class="mt-1 text-xs leading-6 text-ink-500 dark:text-ink-400">
                                 التغطية متاحة في {{ implode('، ', service_areas()) }}.

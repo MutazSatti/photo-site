@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $alt
  * @property string|null $caption
  * @property bool $is_cover
+ * @property bool $is_public
  * @property int $sort_order
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
@@ -37,6 +38,7 @@ class Media extends Model
         return [
             'variants' => 'array',
             'is_cover' => 'boolean',
+            'is_public' => 'boolean',
             'width' => 'integer',
             'height' => 'integer',
             'size' => 'integer',

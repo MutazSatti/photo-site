@@ -32,7 +32,7 @@ return [
     */
     'admin' => [
         'email' => env('ADMIN_EMAIL', 'mutaz4st@gmail.com'),
-        'password' => env('ADMIN_PASSWORD', '0567043303'),
+        'password' => env('ADMIN_PASSWORD'),
     ],
 
     /*

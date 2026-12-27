@@ -108,8 +108,8 @@
                 <x-site.theme-toggle />
 
                 <a
-                    href="{{ route('contact') }}"
-                    wire:navigate
+                    href="{{ site_booking_url('header') }}"
+                    @if (site_booking_uses_whatsapp('header')) target="_blank" rel="noopener" @else wire:navigate @endif
                     class="hidden rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-ink-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:inline-flex dark:bg-brand-500 dark:text-ink-950 dark:hover:bg-brand-400"
                 >
                     {{ setting('header_cta', 'احجز موعد') }}
@@ -162,7 +162,8 @@
 
             <x-site.mobile-link :href="route('about')" icon="user">نبذة</x-site.mobile-link>
             <x-site.mobile-link :href="route('faq')" icon="help">أسئلة شائعة</x-site.mobile-link>
-            <x-site.mobile-link :href="route('contact')" icon="phone">التواصل والحجز</x-site.mobile-link>
+            <x-site.mobile-link :href="route('contact')" icon="phone">تواصل معنا</x-site.mobile-link>
+            <x-ui.button :href="site_booking_url('header')" :navigate="! site_booking_uses_whatsapp('header')" :target="site_booking_uses_whatsapp('header') ? '_blank' : null" rel="noopener" :icon="site_booking_uses_whatsapp('header') ? 'whatsapp' : 'phone'" class="w-full mt-3">{{ setting('header_cta', 'احجز موعد') }}</x-ui.button>
         </nav>
     </div>
 </header>

@@ -121,7 +121,7 @@ new class extends Component
                 <div class="flex flex-wrap items-center gap-2">
                     <x-ui.badge variant="brand">{{ $post->category->name ?? $post->section->name }}</x-ui.badge>
 
-                    @if ($post->published_at)
+                    @if (! $this->isWorkshop && $post->published_at)
                         <span class="inline-flex items-center gap-1.5 text-xs text-ink-500 dark:text-ink-400">
                             <x-icon name="calendar" :size="13" />
                             {{ $post->published_at->translatedFormat('j F Y') }}
@@ -153,9 +153,9 @@ new class extends Component
                     $facts = array_filter([
                         $post->location ? ['icon' => 'map-pin', 'label' => 'الموقع', 'value' => $post->location] : null,
                         $post->client ? ['icon' => 'users', 'label' => 'الجهة', 'value' => $post->client] : null,
-                        $post->event_date ? ['icon' => 'calendar', 'label' => 'التاريخ', 'value' => $post->event_date->translatedFormat('j F Y')] : null,
-                        $post->duration ? ['icon' => 'clock', 'label' => 'المدة', 'value' => $post->duration] : null,
-                        $post->seats ? ['icon' => 'users', 'label' => 'المقاعد', 'value' => $post->seats . ' متدرّب'] : null,
+                        ! $this->isWorkshop && $post->event_date ? ['icon' => 'calendar', 'label' => 'التاريخ', 'value' => $post->event_date->translatedFormat('j F Y')] : null,
+                        ! $this->isWorkshop && $post->duration ? ['icon' => 'clock', 'label' => 'المدة', 'value' => $post->duration] : null,
+                        ! $this->isWorkshop && $post->seats ? ['icon' => 'users', 'label' => 'المقاعد', 'value' => $post->seats . ' متدرّب'] : null,
                     ]);
                 @endphp
 
@@ -177,15 +177,8 @@ new class extends Component
 
                 @if ($this->isWorkshop)
                     <div class="flex flex-wrap items-center gap-4 p-5 mt-8 bg-white border rounded-2xl border-brand-200 dark:border-brand-900 dark:bg-ink-950">
-                        @if ($post->price)
-                            <div>
-                                <p class="text-xs text-ink-500 dark:text-ink-400">رسوم الاشتراك</p>
-                                <p class="text-2xl font-extrabold text-brand-600 dark:text-brand-400">@money($post->price)</p>
-                            </div>
-                        @endif
-
                         <x-ui.button
-                            href="{{ whatsapp_url('السلام عليكم، أرغب في التسجيل في ' . $post->title) }}"
+                            href="{{ whatsapp_url('السلام عليكم، أرغب في الاستفسار عن ' . $post->title) }}"
                             variant="whatsapp"
                             size="lg"
                             icon="whatsapp"
@@ -194,7 +187,7 @@ new class extends Component
                             rel="noopener"
                             class="ms-auto"
                         >
-                            سجّل في الورشة
+                            استفسر عن الورشة
                         </x-ui.button>
                     </div>
                 @endif
@@ -260,7 +253,7 @@ new class extends Component
                     </span>
                     <div>
                         <p class="text-sm font-extrabold text-ink-900 dark:text-ink-100">{{ config('site.owner_name') }}</p>
-                        <p class="text-xs text-ink-500 dark:text-ink-400">{{ config('site.job_title') }} — {{ config('site.location.city') }}</p>
+                        <p class="text-xs text-ink-500 dark:text-ink-400">{{ config('site.job_title') }} — {{ site_city() }}</p>
                     </div>
                 </div>
 

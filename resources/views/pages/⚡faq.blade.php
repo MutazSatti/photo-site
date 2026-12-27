@@ -10,7 +10,7 @@ new class extends Component
     public function mount(): void
     {
         $owner = config('site.owner_name');
-        $city = config('site.location.city');
+        $city = site_city();
 
         seo()
             ->set(
@@ -49,7 +49,7 @@ new class extends Component
     <x-site.page-header
         title="الأسئلة الشائعة"
         tagline="إجابات مباشرة قبل الحجز"
-        :description="'كل ما يُسأل عنه عادة قبل حجز مصور في ' . config('site.location.city') . ' — الأسعار، التسليم، نطاق التغطية، وطريقة الحجز.'"
+        :description="'كل ما يُسأل عنه عادة قبل حجز مصور في ' . site_city() . ' — الأسعار، التسليم، نطاق التغطية، وطريقة الحجز.'"
         icon="help"
         :photo="header_photo('faq')"
         :breadcrumbs="[['label' => 'الأسئلة الشائعة']]"
@@ -74,7 +74,7 @@ new class extends Component
                             </summary>
 
                             <div class="mt-4 text-sm leading-8 text-ink-600 dark:text-ink-400">
-                                {{ $faq->answer }}
+                                {{ $faq->renderedAnswer() }}
                             </div>
                         </details>
                     @endforeach

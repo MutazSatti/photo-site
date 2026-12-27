@@ -26,17 +26,88 @@ if (! function_exists('setting')) {
     }
 }
 
+if (! function_exists('contact_digits')) {
+    /** توحيد الأرقام العربية والمحلية والدولية إلى رقم دولي دون علامة +. */
+    function contact_digits(?string $value): string
+    {
+        $value = strtr((string) $value, [
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+        ]);
+        $number = preg_replace('/[^0-9]/', '', $value) ?? '';
+
+        if (str_starts_with($number, '00')) {
+            $number = substr($number, 2);
+        }
+
+        if (preg_match('/^0[1-9][0-9]{8}$/D', $number)) {
+            $number = '966'.substr($number, 1);
+        }
+
+        return $number;
+    }
+}
+
+if (! function_exists('site_phone')) {
+    function site_phone(): string
+    {
+        return '+'.contact_digits((string) setting('contact_phone', config('site.phone')));
+    }
+}
+
+if (! function_exists('site_city')) {
+    function site_city(): string
+    {
+        return (string) setting('contact_city', config('site.location.city'));
+    }
+}
+
+if (! function_exists('site_booking_uses_whatsapp')) {
+    function site_booking_uses_whatsapp(string $placement): bool
+    {
+        return setting($placement.'_cta_destination', in_array($placement, ['hero', 'service'], true) ? 'whatsapp' : 'contact') === 'whatsapp';
+    }
+}
+
+if (! function_exists('site_booking_url')) {
+    function site_booking_url(string $placement, ?string $message = null, ?string $service = null): string
+    {
+        return site_booking_uses_whatsapp($placement)
+            ? whatsapp_url($message)
+            : route('contact', $service ? ['service' => $service] : []);
+    }
+}
+
 if (! function_exists('whatsapp_url')) {
     /**
      * رابط محادثة واتساب مع رسالة جاهزة — يقلّل احتكاك التواصل كثيرًا.
      */
     function whatsapp_url(?string $message = null): string
     {
-        $number = setting('contact_whatsapp', config('site.whatsapp'));
+        $number = contact_digits((string) setting('contact_whatsapp', config('site.whatsapp')));
 
-        $message ??= 'السلام عليكم، وصلت من موقعك وأرغب في الاستفسار عن خدمات التصوير.';
+        $message ??= (string) setting('booking_message', 'السلام عليكم، وصلت من موقعك وأرغب في الاستفسار عن خدمات التصوير.');
 
         return 'https://wa.me/'.$number.'?text='.rawurlencode($message);
+    }
+}
+
+if (! function_exists('site_social_links')) {
+    /** @return array<string, array<string, string>> */
+    function site_social_links(): array
+    {
+        $links = [];
+        $values = Setting::all_values();
+
+        foreach ((array) config('site.social') as $key => $item) {
+            $settingKey = 'social_'.$key;
+            $url = array_key_exists($settingKey, $values) ? $values[$settingKey] : $item['url'];
+            if (is_string($url) && preg_match('~^https?://~i', $url)) {
+                $links[$key] = [...$item, 'url' => $url];
+            }
+        }
+
+        return $links;
     }
 }
 
@@ -199,7 +270,7 @@ if (! function_exists('category_anchor')) {
 
         $text = (string) $anchors[abs($seed) % count($anchors)];
 
-        return strtr($text, [':city' => (string) config('site.location.city')]);
+        return strtr($text, [':city' => site_city()]);
     }
 }
 

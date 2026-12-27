@@ -543,7 +543,7 @@
   "caption": null,
   "sort_order": 0,
   "is_cover": false,
-  "client": "وزارة الخارجية — سلطنة عُمان"
+  "client": "وزارة الخارجية — سلطنة عُمان (القنصلية العامة بجدة)"
  },
  {
   "file": "iraq-consulate-jeddah.png",
@@ -2567,5 +2567,58 @@
   "usage": "ev_hero",
   "alt": "العريس أمام سيارة الزفاف تحت أضواء الليل — تصوير زواجات في جدة بعدسة معتز ساتي",
   "caption": null
- }
+ },
+ {
+  "file": "client-tilal-village.webp",
+  "usage": "client_logo",
+  "client": "تلال فيليج",
+  "alt": "شعار تلال فيليج"
+ },
+{
+  "file": "client-zawaj-jeddah.webp",
+  "usage": "client_logo",
+  "client": "جمعية زواج بجدة",
+  "alt": "شعار جمعية زواج بجدة"
+},
+{
+  "file": "client-khayrokom.webp",
+  "usage": "client_logo",
+  "client": "جمعية خيركم لتعليم القرآن الكريم وتحفيظه",
+  "alt": "شعار جمعية خيركم لتعليم القرآن الكريم وتحفيظه"
+},
+{
+  "file": "client-meshal-quran.webp",
+  "usage": "client_logo",
+  "client": "مجمع الأمير مشعل بن عبدالعزيز القرآني",
+  "alt": "شعار مجمع الأمير مشعل بن عبدالعزيز القرآني"
+},
+{
+  "file": "client-madar.webp",
+  "usage": "client_logo",
+  "client": "مدار",
+  "alt": "شعار مدار"
+},
+{
+  "file": "client-ilex-ar.webp",
+  "usage": "client_logo",
+  "client": "ILEX Logistics",
+  "alt": "شعار آيلكس (ILEX Logistics)"
+},
+{
+  "file": "aerial-home-preview.webp",
+  "usage": "aerial_hero",
+  "alt": "تصوير جوي لمجمع سكني في جدة بعدسة معتز ساتي"
+},
+{
+  "file": "client-ruwwad-qiyam.webp",
+  "usage": "client_logo",
+  "client": "جمعية رواد القيم الشبابية",
+  "alt": "شعار جمعية رواد القيم الشبابية"
+},
+{
+  "file": "client-jhood.webp",
+  "usage": "client_logo",
+  "client": "جهود العقارية",
+  "alt": "شعار جهود العقارية"
+}
 ]

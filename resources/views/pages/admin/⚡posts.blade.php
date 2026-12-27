@@ -161,6 +161,9 @@ new #[Layout('layouts::admin', ['title' => 'الأعمال والمحتوى'])] 
                                     @if ($post->category) · {{ $post->category->name }} @endif
                                     · {{ $post->media->count() }} صورة
                                     · {{ number_format($post->views) }} مشاهدة
+                                    @if ($post->status === 'published' && $post->section?->slug === Section::SERVICES && $post->media->isEmpty())
+                                        <span class="font-bold text-amber-700 dark:text-amber-300">· تنبيه: عمل منشور بلا صور</span>
+                                    @endif
                                 </p>
                             </div>
 

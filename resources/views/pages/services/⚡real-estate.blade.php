@@ -3,6 +3,8 @@
 use App\Models\Category;
 use App\Models\Faq;
 use App\Models\Media;
+use App\Models\PageBlock;
+use App\Models\PageBlockItem;
 use App\Models\Post;
 use App\Models\Section;
 use App\Support\Schema;
@@ -63,7 +65,7 @@ new class extends Component
                         ])->all(),
                 ],
             ],
-            Schema::faqPage($this->faqs, $category->url()),
+            $this->blocks->contains('key', 'faq') ? Schema::faqPage($this->faqs, $category->url()) : null,
         ]);
 
         seo()
@@ -155,88 +157,44 @@ new class extends Component
         return $this->groups->sum(fn (Post $p) => $p->media->count());
     }
 
-    /**
-     * ثلاثة مسارات لثلاثة عملاء.
-     *
-     * نصّ الصفحة لا محتوى قاعدة البيانات: هذه حجج بيع مرتبطة بتصميم المبدّل،
-     * لا أعمال ولا أسئلة تُحرَّر من لوحة التحكم.
-     *
-     * @return array<int, array{key: string, label: string, hint: string, icon: string, lead: string, points: array<int, array{0: string, 1: string}>, stat: array{0: string, 1: string}}>
-     */
-    public function tracks(): array
+    /** @return Collection<int, PageBlock> */
+    #[Computed]
+    public function blocks(): Collection
     {
-        return [
-            [
-                'key' => 'dev',
-                'label' => 'مطوّر أو شركة تسويق',
-                'hint' => 'مشروع كامل، عدّة وحدات',
-                'icon' => 'layers',
-                'lead' => 'التحدّي في المشروع ليس اللقطة الواحدة بل الاتساق: الوحدات المتشابهة يجب أن تخرج بالإضاءة واللون نفسه حتى تبدو من ملف واحد.',
-                'points' => [
-                    ['اتساق عبر الوحدات', 'إضاءة ومعالجة موحّدة، فلا تختلف وحدة عن أخرى.'],
-                    ['مؤثث وغير مؤثث', 'خبرة في الاثنين — والشاغر أصعب من المفروش لا أسهل.'],
-                    ['تسليم خلال أسبوع', 'الصور المعالجة جاهزة للنشر.'],
-                ],
-                'stat' => ['مدّة التسليم', 'أسبوع'],
-            ],
-            [
-                'key' => 'host',
-                'label' => 'مستثمر إيجار قصير',
-                'hint' => 'وحدة أو أكثر على منصات الحجز',
-                'icon' => 'home',
-                'lead' => 'في منصات الحجز الغلاف وحده يقرّر النقرة، وبقية الصور لا يراها إلا من نقر. لذلك يُختار الغلاف معك لا بالصدفة.',
-                'points' => [
-                    ['الغلاف يُختار معك', 'أهم صورة في الإعلان تستحق قرارًا لا صدفة.'],
-                    ['تصوير المرافق', 'غسالة، ركن قهوة، مكتب عمل — الضيف يبحث عنها قبل أن يقرأ الوصف.'],
-                    ['تسليم خلال 3 أيام', 'الوحدة تعود للعرض بسرعة.'],
-                ],
-                'stat' => ['مدّة التسليم', '3 أيام'],
-            ],
-            [
-                'key' => 'owner',
-                'label' => 'مالك وحدة',
-                'hint' => 'بيع أو تأجير سنوي',
-                'icon' => 'user',
-                'lead' => 'وحدة واحدة، جلسة واحدة، تسليم سريع. لا تحتاج أكثر من ذلك.',
-                'points' => [
-                    ['جلسة قصيرة', 'ساعتان إلى ثلاث للشقة الاعتيادية.'],
-                    ['عدد صور واضح مسبقًا', 'تعرف ما ستستلمه قبل أن نبدأ.'],
-                    ['تسليم خلال 3 أيام', 'جاهزة للنشر مباشرة.'],
-                ],
-                'stat' => ['مدّة التسليم', '3 أيام'],
-            ],
-        ];
+        return PageBlock::visible(PageBlock::REAL_ESTATE);
     }
 
-    /**
-     * المبادئ الثلاثة — ما يفصل الصورة الاحترافية عن صورة الجوال.
-     *
-     * @return array<int, array{slot: string, title: string, body: string}>
-     */
-    public function principles(): array
+    /** @return array<int, array<string, mixed>> */
+    public function tracks(PageBlock $block): array
     {
-        return [
-            [
-                'slot' => 're_craft_verticals',
-                'title' => 'الخطوط الرأسية مستقيمة',
-                'body' => 'أول ما تكشفه صورة العقار الهاوية: جدران مائلة وأبواب تضيق نحو الأعلى. تصحيح المنظور يجعل المساحة تبدو كما هي في الواقع.',
-            ],
-            [
-                'slot' => 're_craft_bluehour',
-                'title' => 'الساعة الزرقاء لا الظهيرة',
-                'body' => 'الواجهات تُصوَّر بعد الغروب بدقائق: إضاءة المبنى تشتعل والسماء لا تزال زرقاء. عشرون دقيقة في اليوم تصنع الفرق كلّه.',
-            ],
-            [
-                'slot' => 're_craft_styling',
-                'title' => 'المشهد يُرتَّب قبل التصوير',
-                'body' => 'وسادة مائلة أو سلك ظاهر يسحب العين من المساحة إلى الفوضى. الترتيب جزء من العمل لا إضافة عليه.',
-            ],
-        ];
+        return $block->items->values()->map(fn (PageBlockItem $item, int $index) => [
+            'key' => (string) $index,
+            'label' => $item->heading(),
+            'hint' => $item->line(),
+            'icon' => $item->icon ?? 'building',
+            'lead' => $item->text(),
+            'points' => $item->children->map(fn (PageBlockItem $child) => [$child->heading(), $child->line()])->all(),
+            'stat' => ['مدة التصوير والتسليم', 'حسب الطلب'],
+        ])->all();
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public function principles(PageBlock $block): array
+    {
+        $slots = ['building' => 're_craft_verticals', 'clock' => 're_craft_bluehour', 'sparkles' => 're_craft_styling'];
+
+        return $block->items->map(fn (PageBlockItem $item) => [
+            'slot' => $slots[$item->icon ?? ''] ?? null,
+            'title' => $item->heading(),
+            'body' => $item->text(),
+        ])->all();
     }
 }; ?>
 
 <div class="sec-theme" style="{{ $section->colorStyle() }}">
-
+    @foreach ($this->blocks as $block)
+        @switch($block->key)
+    @case('hero')
     {{-- ================= الواجهة ================= --}}
     <header class="relative overflow-hidden bg-ink-950">
         @if ($this->hero)
@@ -260,51 +218,50 @@ new class extends Component
                 class="[&_ol]:text-white/70 [&_a:hover]:text-white"
             />
 
-            <p class="mt-6 text-sm font-bold tracking-wide sec-text">{{ $category->tagline }}</p>
+            <p class="mt-6 text-sm font-bold tracking-wide sec-text">{{ $block->intro() }}</p>
 
             <h1 class="max-w-3xl mt-3 text-3xl font-extrabold text-white text-balance sm:text-4xl lg:text-5xl">
-                التصوير العقاري
+                {{ $block->heading() }}
             </h1>
 
             <p class="max-w-2xl mt-5 leading-9 text-white/80">
-                شقق وفلل ومكاتب ومجمّعات سكنية، مؤثثة وغير مؤثثة. خطوط رأسية مستقيمة، وإضاءة متوازنة بين
-                الداخل والنافذة، وصور جاهزة لمنصات الإدراج والحجز بلا معالجة إضافية.
+                {{ $block->text() }}
             </p>
 
             <div class="flex flex-wrap gap-3 mt-8">
                 <x-ui.button
-                    href="{{ whatsapp_url('السلام عليكم، أرغب في الاستفسار عن تصوير عقار') }}"
-                    variant="whatsapp"
-                    icon="whatsapp"
-                    :navigate="false"
-                    target="_blank"
+                    :href="site_booking_url('service', 'السلام عليكم، أرغب في الاستفسار عن تصوير عقار', $category->name)"
+                    :variant="site_booking_uses_whatsapp('service') ? 'whatsapp' : 'brand'"
+                    :icon="site_booking_uses_whatsapp('service') ? 'whatsapp' : 'send'"
+                    :navigate="! site_booking_uses_whatsapp('service')"
+                    :target="site_booking_uses_whatsapp('service') ? '_blank' : null"
                     rel="noopener"
                 >
-                    اطلب عرض سعر
+                    {{ setting('service_cta_label', 'اطلب عرض سعر') }}
                 </x-ui.button>
 
                 <x-ui.button href="{{ route('contact') }}" variant="outline-light" icon="send">نموذج الحجز</x-ui.button>
             </div>
         </div>
     </header>
-
+    @break
+    @case('tracks')
     <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
-
         {{-- ================= ثلاثة مسارات ================= --}}
         <section
             class="py-14 lg:py-20"
-            x-data="{ track: 'host' }"
+            x-data="{ track: '0' }"
             aria-labelledby="tracks-heading"
         >
             <h2 id="tracks-heading" class="text-xl font-extrabold text-ink-900 sm:text-2xl dark:text-ink-50">
-                ما الذي تصوّره؟
+                {{ $block->heading() }}
             </h2>
             <p class="max-w-2xl mt-2 text-sm leading-8 text-ink-600 dark:text-ink-400">
-                لكل عميل سؤاله. اختر ما ينطبق عليك ليظهر ما يخصّك وحده.
+                {{ $block->intro() }}
             </p>
 
             <div class="grid gap-3 mt-6 sm:grid-cols-3" role="tablist" aria-label="نوع العميل">
-                @foreach ($this->tracks() as $track)
+                @foreach ($this->tracks($block) as $track)
                     <button
                         type="button"
                         role="tab"
@@ -326,7 +283,7 @@ new class extends Component
                 @endforeach
             </div>
 
-            @foreach ($this->tracks() as $track)
+            @foreach ($this->tracks($block) as $track)
                 <div
                     x-show="track === '{{ $track['key'] }}'"
                     x-cloak
@@ -365,15 +322,18 @@ new class extends Component
                 </div>
             @endforeach
         </section>
-
+    </div>
+    @break
+    @case('craft')
+    <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
         {{-- ================= المبادئ ================= --}}
         <section class="py-14 lg:py-20 border-t border-ink-200 dark:border-ink-800" aria-labelledby="craft-heading">
             <h2 id="craft-heading" class="text-xl font-extrabold text-ink-900 sm:text-2xl dark:text-ink-50">
-                ثلاثة أشياء تفصل الصورة الاحترافية عن غيرها
+                {{ $block->heading() }}
             </h2>
 
             <div class="grid gap-8 mt-8 sm:grid-cols-3">
-                @foreach ($this->principles() as $index => $principle)
+                @foreach ($this->principles($block) as $index => $principle)
                     <figure>
                         <div class="overflow-hidden bg-ink-100 rounded-2xl aspect-4/3 dark:bg-ink-800">
                             <x-site.picture
@@ -393,7 +353,10 @@ new class extends Component
                 @endforeach
             </div>
         </section>
-
+    </div>
+    @break
+    @case('comparison')
+    <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
         {{-- ================= قبل وبعد ================= --}}
         @if ($this->comparison)
             <section
@@ -402,11 +365,10 @@ new class extends Component
                 aria-labelledby="compare-heading"
             >
                 <h2 id="compare-heading" class="text-xl font-extrabold text-ink-900 sm:text-2xl dark:text-ink-50">
-                    المجلس نفسه: بالجوال، وبالعدسة
+                    {{ $block->heading() }}
                 </h2>
                 <p class="max-w-2xl mt-2 text-sm leading-8 text-ink-600 dark:text-ink-400">
-                    اسحب المقبض لترى الفرق. «قبل» صورة بالجوال كما يصوّر المالك وحدته عادةً، و«بعد» اللقطة
-                    نفسها بالكاميرا: عدسة واسعة، وخطوط رأسية مستقيمة، وإضاءة متوازنة بين المصابيح والنافذة.
+                    {{ $block->intro() }}
                 </p>
 
                 {{--
@@ -467,13 +429,16 @@ new class extends Component
                 </label>
             </section>
         @endif
-
+    </div>
+    @break
+    @case('works')
+    <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
         {{-- ================= المجموعات ================= --}}
         @if ($this->groups->isNotEmpty())
             <section class="py-14 lg:py-20 border-t border-ink-200 dark:border-ink-800" aria-labelledby="work-heading">
                 <div class="flex items-end justify-between gap-4">
                     <h2 id="work-heading" class="text-xl font-extrabold text-ink-900 sm:text-2xl dark:text-ink-50">
-                        من الأعمال
+                        {{ $block->heading() }}
                     </h2>
                     <p class="text-sm text-ink-500 shrink-0 dark:text-ink-400">{{ photo_count($this->photoCount) }}</p>
                 </div>
@@ -504,12 +469,15 @@ new class extends Component
                 description="أضف الأعمال وصورها من لوحة التحكم لتظهر هنا مجموعةً مجموعة."
             />
         @endif
-
+    </div>
+    @break
+    @case('faq')
+    <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
         {{-- ================= أسئلة شائعة ================= --}}
         @if ($this->faqs->isNotEmpty())
             <section class="py-14 lg:py-20 border-t border-ink-200 dark:border-ink-800" aria-labelledby="faq-heading">
                 <h2 id="faq-heading" class="text-xl font-extrabold text-ink-900 sm:text-2xl dark:text-ink-50">
-                    أسئلة قبل الحجز
+                    {{ $block->heading() }}
                 </h2>
 
                 <div class="max-w-3xl mt-6 space-y-3">
@@ -521,19 +489,22 @@ new class extends Component
                                     <x-icon name="chevron-down" :size="18" />
                                 </span>
                             </summary>
-                            <p class="mt-4 text-sm leading-8 text-ink-600 dark:text-ink-400">{{ $faq->answer }}</p>
+                            <p class="mt-4 text-sm leading-8 text-ink-600 dark:text-ink-400">{{ $faq->renderedAnswer() }}</p>
                         </details>
                     @endforeach
                 </div>
             </section>
         @endif
-
+    </div>
+    @break
+    @case('siblings')
+    <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
         {{-- ================= خدمات أخرى ================= --}}
         @php($siblings = $section->activeCategories()->where('id', '!=', $category->id)->get())
 
         @if ($siblings->isNotEmpty())
             <section class="pb-16 border-t border-ink-200 pt-14 dark:border-ink-800">
-                <h2 class="text-lg font-extrabold text-ink-900 dark:text-ink-50">خدمات أخرى</h2>
+                <h2 class="text-lg font-extrabold text-ink-900 dark:text-ink-50">{{ $block->heading() }}</h2>
 
                 <div class="grid gap-4 mt-5 sm:grid-cols-3">
                     @foreach ($siblings as $sibling)
@@ -552,10 +523,14 @@ new class extends Component
             </section>
         @endif
     </div>
-
+    @break
+    @case('cta')
     <x-site.cta
-        title="عندك عقار يحتاج صورًا تبيعه؟"
-        description="أرسل موقع العقار ونوعه وعدد الغرف، ويصلك عرض سعر ومدّة تسليم في نفس اليوم."
+        :title="$block->heading()"
+        :description="$block->intro()"
         compact
     />
+    @break
+    @endswitch
+    @endforeach
 </div>

@@ -58,7 +58,7 @@ class Schema
     public static function person(): array
     {
         $name = Setting::get('seo_owner_name', config('site.owner_name'));
-        $city = config('site.location.city');
+        $city = site_city();
 
         return array_filter([
             '@type' => 'Person',
@@ -69,7 +69,7 @@ class Schema
             'description' => "{$name} مصور فوتوغرافي محترف في {$city}، متخصص في تصوير المناسبات والفعاليات والمؤتمرات والمعارض والعقارات، ويقدّم ورشًا تدريبية في التصوير الفوتوغرافي.",
             'url' => url('/'),
             'image' => self::ownerImage(),
-            'telephone' => config('site.phone'),
+            'telephone' => site_phone(),
             'email' => Setting::get('contact_email', config('site.email')),
             'knowsLanguage' => ['ar', 'en'],
             'knowsAbout' => [
@@ -128,7 +128,7 @@ class Schema
     public static function business(): array
     {
         $name = Setting::get('seo_owner_name', config('site.owner_name'));
-        $city = config('site.location.city');
+        $city = site_city();
 
         return array_filter([
             '@type' => ['ProfessionalService', 'LocalBusiness'],
@@ -142,17 +142,17 @@ class Schema
             'url' => url('/'),
             'image' => self::ownerImage(),
             'logo' => url('/images/logo.svg'),
-            'telephone' => config('site.phone'),
+            'telephone' => site_phone(),
             'email' => Setting::get('contact_email', config('site.email')),
             'priceRange' => '$$',
             'currenciesAccepted' => 'SAR',
             'founder' => ['@id' => self::personId()],
             'address' => self::address(),
-            'geo' => [
+            'geo' => site_city() === config('site.location.city') ? [
                 '@type' => 'GeoCoordinates',
                 'latitude' => config('site.location.latitude'),
                 'longitude' => config('site.location.longitude'),
-            ],
+            ] : null,
             'areaServed' => self::serviceAreas(),
             'openingHoursSpecification' => self::openingHours(),
             'hasOfferCatalog' => self::offerCatalog(),
@@ -300,7 +300,7 @@ class Schema
                 'serviceUrl' => route('contact'),
                 'servicePhone' => [
                     '@type' => 'ContactPoint',
-                    'telephone' => config('site.phone'),
+                    'telephone' => site_phone(),
                     'contactType' => 'حجز وتصوير',
                     'availableLanguage' => ['ar', 'en'],
                 ],
@@ -328,25 +328,7 @@ class Schema
                 'image' => $images ?: null,
                 'inLanguage' => 'ar',
                 'provider' => ['@id' => self::businessId()],
-                'hasCourseInstance' => array_filter([
-                    '@type' => 'CourseInstance',
-                    'courseMode' => 'onsite',
-                    'courseWorkload' => $post->duration,
-                    'location' => [
-                        '@type' => 'Place',
-                        'name' => $post->location ?: config('site.location.city'),
-                        'address' => self::address(),
-                    ],
-                    'instructor' => ['@id' => self::personId()],
-                    'startDate' => $post->event_date?->toDateString(),
-                ]),
-                'offers' => $post->price ? [
-                    '@type' => 'Offer',
-                    'price' => (string) $post->price,
-                    'priceCurrency' => 'SAR',
-                    'availability' => 'https://schema.org/InStock',
-                    'url' => $post->url(),
-                ] : null,
+
             ]);
         }
 
@@ -435,7 +417,7 @@ class Schema
                 'name' => $faq->question,
                 'acceptedAnswer' => [
                     '@type' => 'Answer',
-                    'text' => $faq->answer,
+                    'text' => $faq->renderedAnswer(),
                 ],
             ])->all(),
         ];
@@ -477,7 +459,7 @@ class Schema
             'about' => ['@id' => self::businessId()],
             'mainEntity' => [
                 '@type' => 'ContactPoint',
-                'telephone' => config('site.phone'),
+                'telephone' => site_phone(),
                 'email' => Setting::get('contact_email', config('site.email')),
                 'contactType' => 'حجز وتصوير',
                 'areaServed' => self::serviceAreas(),
@@ -535,12 +517,12 @@ class Schema
      */
     public static function address(): array
     {
-        return [
+        return array_filter([
             '@type' => 'PostalAddress',
-            'addressLocality' => config('site.location.city'),
-            'addressRegion' => config('site.location.region'),
+            'addressLocality' => site_city(),
+            'addressRegion' => site_city() === config('site.location.city') ? config('site.location.region') : null,
             'addressCountry' => config('site.location.country'),
-        ];
+        ]);
     }
 
     /**
@@ -550,17 +532,7 @@ class Schema
      */
     public static function socialLinks(): array
     {
-        $links = [];
-
-        foreach ((array) config('site.social') as $key => $item) {
-            $url = Setting::get("social_{$key}", $item['url']);
-
-            if (is_string($url) && $url !== '') {
-                $links[] = $url;
-            }
-        }
-
-        return $links;
+        return array_column(site_social_links(), 'url');
     }
 
     /** صورة المصور المعتمدة في البيانات المهيكلة. */

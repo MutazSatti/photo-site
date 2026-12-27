@@ -6,6 +6,7 @@ use App\Models\Setting;
 use App\Services\ImageService;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -19,6 +20,10 @@ new #[Layout('layouts::admin', ['title' => 'الإعدادات'])] class extends
 
     /** @var array<string, string> */
     public array $values = [];
+
+    /** @var array<string, string> */
+    #[Locked]
+    public array $originalValues = [];
 
     public $portrait = null;
 
@@ -114,6 +119,7 @@ new #[Layout('layouts::admin', ['title' => 'الإعدادات'])] class extends
         foreach ($keys as $field => $key) {
             if (array_key_exists($key, $this->values)) {
                 $this->values[$key] = (string) ($this->seoValues[$field] ?? '');
+                $this->originalValues[$key] = $this->values[$key];
             }
         }
 
@@ -193,10 +199,12 @@ new #[Layout('layouts::admin', ['title' => 'الإعدادات'])] class extends
             ->pluck('value', 'key')
             ->map(fn ($v) => (string) $v)
             ->all();
+        $this->originalValues = $this->values;
     }
 
     public function updatedTab(): void
     {
+        // تبقى التعديلات غير المحفوظة عبر التبويبات؛ ولا تُكتب قيم قديمة لم تُعدّل.
         $this->resetErrorBag();
     }
 
@@ -333,15 +341,29 @@ new #[Layout('layouts::admin', ['title' => 'الإعدادات'])] class extends
     {
         $rules = [];
 
-        // التحقق يشمل كل ما حُمِّل لا التبويب الظاهر وحده، فالحفظ يشملها كلها
-        $fields = Setting::query()->whereIn('group', array_keys($this->tabs))->get();
+        $fields = Setting::query()->whereIn('group', array_keys($this->tabs))->get()->keyBy('key');
+        $dirty = array_filter($this->values, fn ($value, $key) => $fields->has($key)
+            && (string) $value !== (string) ($this->originalValues[$key] ?? ''), ARRAY_FILTER_USE_BOTH);
 
-        foreach ($fields as $field) {
-            $rules["values.{$field->key}"] = match ($field->type) {
-                'number' => ['nullable', 'numeric', 'min:0'],
-                'url' => ['nullable', 'url', 'max:300'],
-                'textarea' => ['nullable', 'string', 'max:5000'],
-                default => ['nullable', 'string', 'max:500'],
+        foreach ($dirty as $key => $value) {
+            $field = $fields->get($key);
+            $rules["values.{$key}"] = match ($key) {
+                'contact_email' => ['required', 'email:rfc', 'max:254'],
+                'contact_phone', 'contact_whatsapp' => ['required', 'string', 'max:30', 'regex:/^[+0-9٠-٩۰-۹()\\s-]+$/u',
+                    function (string $attribute, mixed $value, \Closure $fail): void {
+                        if (! preg_match('/^[1-9][0-9]{8,14}$/D', contact_digits((string) $value))) {
+                            $fail('أدخل رقم هاتف صحيحًا بصيغة محلية أو دولية.');
+                        }
+                    }],
+                'hero_cta_destination', 'header_cta_destination', 'service_cta_destination' => ['required', 'in:contact,whatsapp'],
+                'header_cta', 'hero_cta', 'service_cta_label' => ['nullable', 'string', 'max:60', 'not_regex:/@/'],
+                'contact_city' => ['required', 'string', 'max:80'],
+                default => match ($field->type) {
+                    'number' => ['nullable', 'numeric', 'min:0'],
+                    'url' => ['nullable', 'url:http,https', 'max:300'],
+                    'textarea' => ['nullable', 'string', 'max:5000'],
+                    default => ['nullable', 'string', 'max:500'],
+                },
             };
         }
 
@@ -357,19 +379,10 @@ new #[Layout('layouts::admin', ['title' => 'الإعدادات'])] class extends
          * بيانات المتصفح تُبنى من MAX(updated_at) في كل جدول — فكان تعديل أي
          * إعداد لا يغيّر البصمة، ويبقى ما في المتصفح قديمًا بلا انتهاء.
          */
-        $stored = Setting::query()
-            ->whereIn('key', array_keys($this->values))
-            ->pluck('value', 'key');
-
-        foreach ($this->values as $key => $value) {
-            // ما لم يتغيّر لا يُكتب: كتابته تحرّك طابعه الزمني بلا سبب، وتحوّل
-            // الحقل الفارغ من null إلى سلسلة فارغة فيبدو محرَّرًا وهو لم يُمسّ
-            if ((string) ($stored[$key] ?? '') === (string) $value) {
-                continue;
-            }
-
-            Setting::put($key, $value);
+        foreach ($dirty as $key => $value) {
+            Setting::put($key, $key === 'contact_whatsapp' ? contact_digits((string) $value) : trim((string) $value));
         }
+        $this->loadValues();
 
         $this->flushCaches();
 
@@ -405,7 +418,7 @@ new #[Layout('layouts::admin', ['title' => 'الإعدادات'])] class extends
         $images->replaceForUsage(
             file: $this->portrait,
             usage: 'owner_portrait',
-            alt: config('site.owner_name').' — '.config('site.job_title').' في '.config('site.location.city'),
+            alt: config('site.owner_name').' — '.config('site.job_title').' في '.site_city(),
         );
 
         $this->reset('portrait');
@@ -427,7 +440,7 @@ new #[Layout('layouts::admin', ['title' => 'الإعدادات'])] class extends
         $images->replaceForUsage(
             file: $this->hero,
             usage: 'hero',
-            alt: 'تصوير فعالية في قاعة كبرى — '.config('site.owner_name').'، مصور في '.config('site.location.city'),
+            alt: 'تصوير فعالية في قاعة كبرى — '.config('site.owner_name').'، مصور في '.site_city(),
         );
 
         $this->reset('hero');
@@ -589,7 +602,15 @@ new #[Layout('layouts::admin', ['title' => 'الإعدادات'])] class extends
         {{-- ================= الحقول ================= --}}
         <div class="space-y-6 lg:col-span-3">
             <x-admin.card :title="$tabs[$tab]['label']">
+                @if ($tab === 'contact' && in_array(config('mail.default'), ['log', 'array'], true))
+                    <x-ui.alert variant="warning" class="mb-4">طلبات الحجز تُحفظ في اللوحة. وصول إشعار البريد يتطلب إعداد بريد صادر فعلي على الخادم؛ وضع البريد الحالي تجريبي.</x-ui.alert>
+                @endif
                 <form wire:submit="save" wire:key="settings-form-{{ $tab }}" class="grid gap-5">
+                    @if ($errors->any())
+                        <ul class="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-200" role="alert">
+                            @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+                        </ul>
+                    @endif
                     @forelse ($this->fields as $field)
                         <div wire:key="field-wrapper-{{ $tab }}-{{ $field->key }}">
                             <x-ui.field
@@ -604,6 +625,11 @@ new #[Layout('layouts::admin', ['title' => 'الإعدادات'])] class extends
                                         rows="5"
                                         :invalid="$errors->has('values.' . $field->key)"
                                     />
+                                @elseif (in_array($field->key, ['hero_cta_destination', 'header_cta_destination', 'service_cta_destination'], true))
+                                    <x-ui.select wire:model="values.{{ $field->key }}" wire:key="input-{{ $tab }}-{{ $field->key }}">
+                                        <option value="contact">صفحة التواصل ونموذج الحجز</option>
+                                        <option value="whatsapp">محادثة واتساب مباشرة</option>
+                                    </x-ui.select>
                                 @elseif ($field->type === 'number')
                                     <x-ui.input
                                         wire:model="values.{{ $field->key }}"
@@ -625,7 +651,8 @@ new #[Layout('layouts::admin', ['title' => 'الإعدادات'])] class extends
                                     <x-ui.input
                                         wire:model="values.{{ $field->key }}"
                                         wire:key="input-{{ $tab }}-{{ $field->key }}"
-                                        :dir="str_contains($field->key, 'phone') || str_contains($field->key, 'email') || str_contains($field->key, 'whatsapp') ? 'ltr' : 'rtl'"
+                                        :type="$field->key === 'contact_email' ? 'email' : (in_array($field->key, ['contact_phone', 'contact_whatsapp'], true) ? 'tel' : 'text')"
+                                        :dir="in_array($field->key, ['contact_phone', 'contact_email', 'contact_whatsapp'], true) ? 'ltr' : 'rtl'"
                                         :invalid="$errors->has('values.' . $field->key)"
                                     />
                                 @endif

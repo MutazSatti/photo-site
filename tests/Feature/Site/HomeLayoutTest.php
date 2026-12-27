@@ -134,7 +134,7 @@ class HomeLayoutTest extends TestCase
     {
         $this->actingAs($this->admin());
 
-        $sections = HomeBlock::where('key', 'sections')->firstOrFail();
+        $sections = HomeBlock::query()->ordered()->where('key', '!=', 'hero')->firstOrFail();
         $before = $sections->sort_order;
 
         Livewire::test('pages::admin.settings')
